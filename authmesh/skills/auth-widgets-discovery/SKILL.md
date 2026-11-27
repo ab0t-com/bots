@@ -26,7 +26,7 @@ your page holding tokens it should not.
 | **login SDK** | `<auth>/login/_static/authmesh.global.js` | `window.AuthMesh` (`AuthMeshClient`) | redirect or popup sign-in, the session, a fresh token per request |
 | **widget library** | `https://get.tool.ab0t.com/p/authmesh-widgets/@<version>/authmesh-widgets.js` | `window.AuthMeshWidgets` | ready-made account UI (user menu, API keys, invites, teams, …) |
 | **iframe drop-in** | `<auth>/login/_static/auth-widget.js` | `window.AuthMesh` (`init` / `popup`) | a login box that renders itself in a `<div>` or a popup |
-| **backend, Python** | `pip install "git+https://github.com/ab0t-com/auth_wrapper.git@v0.1.4"` | `ab0t_auth` | verify tokens and API keys, permission checks (FastAPI / Flask) |
+| **backend, Python** | `pip install "git+https://github.com/ab0t-com/auth_wrapper.git@v0.1.7"` | `ab0t_auth` | verify tokens and API keys, permission checks (FastAPI / Flask) |
 | **backend, Go** | `go get github.com/ab0t-com/auth-sdk-go@latest` | `auth` | the same for Go services |
 
 `<auth>` is `https://auth.service.ab0t.com` (prod) or `https://auth.dev.ab0t.com` (dev). Current

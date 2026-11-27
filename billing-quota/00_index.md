@@ -19,15 +19,15 @@
 | 05 | [Wire the library](05_sop_system_wire_the_library.md) | `quota.Setup`, `q.Middleware`, `q.Spend`; the Python one-liner; the headers and the 429 body; the README (stale on v0.1.9, current from v0.1.10). |
 | 06 | [Shadow run, then enforce](06_sop_system_shadow_run_then_enforce.md) | A shadow day, the nine-item acceptance list, the rollback drill, the three emergency levers. |
 | 07 | [Plans, prices, checkout, portal](07_sop_system_plans_prices_checkout_portal.md) | Create plans in dollars, the public plans list, subscription and top-up checkout, the portal, your proxy routes. |
-| 08 | [Subscriptions, webhooks, tier sync](08_sop_system_subscriptions_webhooks_tier_sync.md) | Stripe → payment → billing tier; the price→tier map; reading subscription state; downgrades and credit resets. |
+| 08 | [Subscriptions, webhooks, tier sync](08_sop_system_subscriptions_webhooks_tier_sync.md) | Stripe → payment → billing tier; the price→tier map; reading subscription state; downgrades and credit resets; an unpaid renewal. |
 | 09 | [Tiers and upgrades](09_sop_system_tiers_and_upgrades.md) | Tier sources (jwt/static/mesh), the ladder, moving one customer by hand, per-user caps, trials. |
-| 10 | [Credits, grants, auth events](10_sop_system_credits_grants_auth_events.md) | Sign-up gifts via signed auth events, the built-in `BillingCreditGranter` (v0.1.10) or your own, `quotactl subscribe-events|replay|backfill`, secret rotation, subscription refills, manual grants. |
-| 11 | [Metering money with billing](11_sop_system_metering_money_with_billing.md) | Record usage, validate-access, reserve/commit/refund/settle, the ledger reads, the library's paid mode. |
-| 12 | [Multi-tenant correctness](12_sop_system_multi_tenant_correctness.md) | `org_id` from the token, the cross-customer capability, what stays with the customer, counting at the right level. |
+| 10 | [Credits, grants, auth events](10_sop_system_credits_grants_auth_events.md) | Sign-up gifts via signed auth events, the built-in `BillingCreditGranter` (v0.1.10) or your own, `quotactl subscribe-events|replay|backfill`, secret rotation, subscription refills, manual grants; a gift for people who join with an existing account. |
+| 11 | [Metering money with billing](11_sop_system_metering_money_with_billing.md) | Record usage, validate-access, reserve/commit/refund/settle, the ledger reads, the library's paid mode; your price list and billing's price check; who may close a hold. |
+| 12 | [Multi-tenant correctness](12_sop_system_multi_tenant_correctness.md) | `org_id` from the token, the cross-customer capability, a parent org on a child org's billing, what stays with the customer, counting at the right level. |
 | 13 | [Observability, alerts, reconciliation](13_sop_system_observability_alerts_reconciliation.md) | Alerts, capabilities in `/healthz`, drift and `ReconcileOrg`, `doctor`, the kill switch. |
 | 14 | [Changing things safely](14_sop_system_changing_things_safely.md) | Raise/lower limits, add/remove/rename resources, change prices, keyspace migration, paid mode. |
 | 15 | [Keys and offboarding](15_sop_system_keys_and_offboarding.md) | Rotate billing/payment keys without downtime, a leaked key, leaving a provider, a customer leaving you, forget-me. |
-| 16 | [Migrations and upgrades](16_sop_system_migrations_and_upgrades.md) | Library bumps (read the changelog), Python ↔ Go, billing/payment API changes, keyspace v2. |
+| 16 | [Migrations and upgrades](16_sop_system_migrations_and_upgrades.md) | Library bumps (read the changelog; Go v0.3.0's enforcement default), Python ↔ Go, billing/payment API changes, keyspace v2. |
 | 17 | [Troubleshooting](17_sop_system_troubleshooting.md) | Every message from the library, `quotactl`, billing and payment, with meaning and fix; the chains to walk. |
 | 18 | [Security and money rules](18_sop_system_security_and_money_rules.md) | Fourteen rules; what is enforced for you today. |
 

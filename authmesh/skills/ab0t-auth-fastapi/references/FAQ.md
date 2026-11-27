@@ -31,7 +31,7 @@ No. The central auth service runs at `https://auth.service.ab0t.com` and is shar
 
 <!-- FAQ:minimum-setup -->
 Four things:
-1. `pip install "git+https://github.com/ab0t-com/auth_wrapper.git@v0.1.4"`
+1. `pip install "git+https://github.com/ab0t-com/auth_wrapper.git@v0.1.7"`
 2. Create an `AuthGuard` instance with `auth_url` and your `audience`
 3. Add `async with auth.lifespan()` to your FastAPI lifespan
 4. Use `Depends(require_auth(auth))` on a route

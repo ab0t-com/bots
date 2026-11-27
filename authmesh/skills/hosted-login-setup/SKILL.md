@@ -63,7 +63,7 @@ The snippet follows the mesh's token standard; its shape:
 </script>
 ```
 Backend, Python: `AuthGuard(auth_url=…, audience="invoicer", permission_check_mode="server")` from
-`ab0t_auth`, installed with `pip install "git+https://github.com/ab0t-com/auth_wrapper.git@v0.1.4"`.
+`ab0t_auth`, installed with `pip install "git+https://github.com/ab0t-com/auth_wrapper.git@v0.1.7"`.
 Go: `auth.New(url, auth.WithAPIKey(key), auth.WithExpectedJWTAudience("invoicer"))` from
 `github.com/ab0t-com/auth-sdk-go` v0.12.1+. Your audience is your `service.audience`; never `LOCAL:…`
 and never skip the check. Full code: SOP 06.

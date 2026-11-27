@@ -90,10 +90,10 @@ Always pass `--env` (no `--env` means prod). Step by step: authmesh SOPs 03–06
 
 ```
 # requirements.txt
-ab0t-auth @ git+https://github.com/ab0t-com/auth_wrapper.git@v0.1.4
+ab0t-auth @ git+https://github.com/ab0t-com/auth_wrapper.git@v0.1.7
 ```
 
-or `pip install "git+https://github.com/ab0t-com/auth_wrapper.git@v0.1.4"`
+or `pip install "git+https://github.com/ab0t-com/auth_wrapper.git@v0.1.7"`
 
 ### Config (app/config.py)
 
@@ -237,7 +237,7 @@ When integrating, create/modify in this order (each depends on previous):
 | 6 | `app/main.py` | Modify | `auth.lifespan()` + `register_auth_exception_handlers(app)` |
 | 7 | `app/api/*.py` | Modify | Replace old auth with type aliases, add Phase 2 |
 | 8 | `app/dependencies.py` | Clean up | Remove old `get_current_user` functions |
-| 9 | `requirements.txt` | Add line | `ab0t-auth @ git+https://github.com/ab0t-com/auth_wrapper.git@v0.1.4` |
+| 9 | `requirements.txt` | Add line | `ab0t-auth @ git+https://github.com/ab0t-com/auth_wrapper.git@v0.1.7` |
 
 ## Common Mistakes
 

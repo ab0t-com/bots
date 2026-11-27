@@ -2,6 +2,8 @@
 
 Each row is something the SOPs describe as the ideal flow that the quota library (`ab0t-quota-go` v0.1.9 / v0.1.10, `ab0t-quota` 0.6.7), billing, payment or `authsetup` does not do yet. This is the spec list. When a row ships, update the SOP and delete the row, but keep a row that is fixed in v0.1.10 while v0.1.9 users still need its workaround: its "today" column then reads "fixed in v0.1.10; on v0.1.9: …". **(scope model)** = part of the approved permission-scope work; **(docs)** = documentation drift the SOP had to warn about.
 
+**Shipped, rows deleted:** #9 (`ab0t-quota-go` v0.3.0: a config file that omits `enforcement.enabled` now runs enforced, as the Python library always did, with a startup warning).
+
 | # | item | SOP | why users want it | today |
 |---|---|---|---|---|
 | 1 | **Self-serve metering/checkout tier** carrying `billing.write.usage` / `payment.write` for the consumer's customers' orgs, approved by the provider's admin into the consumer's sub-org (scope model) | 03, 07, 11, 18 | onboarding cannot finish without a human at the provider | both providers publish read-only tiers; ask support (`platform-team@ab0t.com`) for the upgrade |
@@ -12,7 +14,6 @@ Each row is something the SOPs describe as the ideal flow that the quota library
 | 6 | **Offline `quotactl validate`** (no Redis/DynamoDB) | 04, 14 | check a config without connecting | `capabilities` connects; or start the service |
 | 7 | **Enumerated `billing_model`, `reset_period`, `dedup`, `trigger` values** refused on typo | 04 | typos pass silently | warned at boot in v0.1.10 (`quota config: …`, not refused); on v0.1.9 silent (cross-field rules only) |
 | 8 | **`tier_provider.type: "mesh"` wired by `Setup`** | 04, 05, 09 | config-only billing tier source | supply a lookup in code or use `jwt` |
-| 9 | **`enforcement.enabled` defaulting to true or refusing when absent** | 04 | absent = allow everything, silently | warned at boot in v0.1.10 (not refused); on v0.1.9 silent; always write it |
 | 10 | **Published JSON schema at the `$schema` URL** | 04 | editor validation | the Python repo's `quota-config-schema.json`; the Go repo's `examples/basic/quota-config.json` |
 | 11 | **quota-go README and examples matching the code** (docs) | 05 | README shows `quota.Config`, `Mount`, `CheckBundle`, `WriteDenial`, `AB0T_MESH_*` (none exist); the examples mount the auth-event receiver at a path where it answers `404` | fixed in v0.1.10 (the README's minimal example is `examples/basic/main.go` verbatim); on v0.1.9: SOP 05 and `examples/basic/main.go` |
 | 12 | **An auth-event receiver that also answers when mounted at its full path** | 05, 10 | the obvious mount silently drops every sign-up credit | fixed in v0.1.10 (answers any path ending in `/_webhooks/auth`); on v0.1.9: `http.StripPrefix("/api/quotas", q.WebhookHandler())` (works on both) |

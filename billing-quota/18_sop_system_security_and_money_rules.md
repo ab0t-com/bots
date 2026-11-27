@@ -34,7 +34,7 @@
 
 ## What is enforced for you today
 
-Body/path org mismatch (400). Permission ceilings on every billing/payment route and on API-key scope. Cross-org refusals without the capability (403). Self-issued value refused (403). Required `request_id`/`idempotency_key` (400/422). Duplicate detection on usage, reserve, commit, settle, credits, webhooks. Payment amount sanity (`> 10000` refused). Redis safety gates and the undeclared-store refusal at boot. Paid-mode chain gates. Alert webhook SSRF guard. Credit-reset tier mismatch refusal. Stripe signature verification on payment's side.
+Body/path org mismatch (400). Permission ceilings on every billing/payment route and on API-key scope. Cross-org refusals without the capability (403). Self-issued value refused (403). Required `request_id`/`idempotency_key` (400/422). Duplicate detection on usage, reserve, commit, settle, credits, webhooks. Payment amount sanity (`> 10000` refused). Redis safety gates and the undeclared-store refusal at boot. Paid-mode chain gates. Alert webhook SSRF guard. Credit-reset tier mismatch refusal. Stripe signature verification on payment's side. Switched on by the platform team after a logging-only period: only the credential (or org) that opened a hold may close it (403), and usage checked against your published price list (422).
 
 ## Coming
 

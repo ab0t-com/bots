@@ -16,11 +16,12 @@ description: >-
   migration kits, bash kit → authsetup, auth-sdk-go via migrationbot, ab0t_auth),
   troubleshoot any authsetup message (schema name taken, no owner recorded, other-origin
   refusal, stale credentials, locks, 403/422/429, wiped DB), and apply the security rules.
-  Checked against authsetup 0.5.25 (the VERSION file beside the SOPs).
+  Checked against authsetup 0.5.30 (the VERSION file beside the SOPs).
   Triggers: "authsetup", "onboard to the ab0t mesh", "permissions.json", "hosted login",
   "auth widgets", "connect to billing", "rotate my service key", "my users get 403",
   "scope platform", "grant-platform", "migrate from the bash kit", "is taken",
-  "no owner recorded", "different origin", "doctor --strict", "exit code 4".
+  "no owner recorded", "different origin", "doctor --strict", "exit code 4",
+  "require MFA", "mfa-policy", "mfa_required".
 ---
 
 # ally-mesh-client
@@ -28,7 +29,7 @@ description: >-
 Seventeen short SOPs, one per job, written for the people using the mesh. This file only
 routes; the SOPs are the references. Load the one for the job, follow it in order, and
 respect its **Coming** markers (approved but not built; each has a *Today:* workaround).
-They describe `authsetup` 0.5.25 (`../../VERSION`); check `authsetup version` first and
+They describe `authsetup` 0.5.30 (`../../VERSION`); check `authsetup version` first and
 update an older binary (SOP 15) before quoting messages from SOP 16.
 
 ## Non-negotiables (restated from the SOPs)
@@ -83,4 +84,4 @@ Each is a short guide that links back to these SOPs.
 `authmesh-widgets` / `auth-widgets-discovery` for widget detail; `ab0t-auth-fastapi` for the
 Python route patterns; `connect-to-ab0t-mesh-provider`, `mesh-consumer-account-sop`,
 `mesh-service-accounts` and `billing-payment-consumer-setup` for consuming other services;
-`auth-obo-token-exchange` for on-behalf-of flows (not covered by the SOPs).
+`auth-obo-token-exchange` for on-behalf-of flows and agents acting for people (`obo-*`, `--allow-write`, who is acting, consent, connected agents, device sign-in; not covered by the SOPs).

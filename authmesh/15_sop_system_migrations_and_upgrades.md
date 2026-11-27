@@ -19,7 +19,7 @@ authsetup update --check          # is there a newer release? downloads nothing
 authsetup update                  # download, verify sha256, swap in place; old binary kept as <path>.previous
 authsetup version
 ```
-`update` talks only to the public release repository on GitHub, never to the auth service, and needs no config or credentials. `authsetup --env dev doctor` also tells you when a newer version exists. Roll back with the printed one-liner: `mv -f /usr/local/bin/authsetup.previous /usr/local/bin/authsetup`. Your `config/` and `~/.authmesh/` are untouched by an update; the tool reads older credential files as they are. Ally's pages are checked against the version in their `VERSION` file (0.5.25); after an update, refresh Ally with `authsetup bot install` (from 0.5.25 `update` prints that line for you when your Ally is older).
+`update` talks only to the public release repository on GitHub, never to the auth service, and needs no config or credentials. `authsetup --env dev doctor` also tells you when a newer version exists. Roll back with the printed one-liner: `mv -f /usr/local/bin/authsetup.previous /usr/local/bin/authsetup`. Your `config/` and `~/.authmesh/` are untouched by an update; the tool reads older credential files as they are. Ally's pages are checked against the version in their `VERSION` file (0.5.30); after an update, refresh Ally with `authsetup bot install` (from 0.5.25 `update` prints that line for you when your Ally is older).
 
 **Then check what drives `authsetup`.** People rarely need to change anything; scripts, CI jobs and agents that *read authsetup's words* might. The kits for `authsetup` live in `github.com/ab0t-com/clientsetup`, folder `migrations/`:
 ```sh
@@ -40,6 +40,12 @@ bash /tmp/clientsetup/migrations/v0.5.23-to-v0.5.24/migrate-check.sh /path/to/yo
 - **Security:** credentials go only to the auth URL you gave (same scheme, host and port). A server that advertises or redirects to another origin now fails the step (exit `1`) with a message naming both origins (SOP 16, SOP 17).
 - `doctor` no longer signs in by default; `doctor --strict` does, once.
 - Rollback: reinstall the 0.5.23 binary; no data migration is involved.
+
+**What 0.5.30 changed, for you** (kit `migrations/v0.5.29-to-v0.5.30/`; nothing breaking, no command, flag or exit code changed meaning):
+- New `authsetup mfa-policy get|set`: read and set an org's second-sign-in-step policy (SOP 09 step 6).
+- A sign-in into an org that requires MFA now says so (`… requires multi-factor authentication …`) instead of printing a raw `403` body that carried a live sign-in token; the token is redacted from the run journal. For `obo-enable --subject-email`, sign the person in on their org's hosted page and pass `--subject-token`.
+- `obo-enable` accepts read permissions in the standard order (`workspace.read.drive`) as well as `audit.events.read`, honours a service's declared read-only permissions, and delegates writes only with `--allow-write` (the person's explicit consent).
+- The hosted-login skill now states the `?redirect=` rule (rule `R1` of the kit): https targets only (localhost excepted), and register your app's origin with the org so people return without a "Continue to …?" step.
 
 ### B. Move from the old bash kit (`./setup`, `scripts/01-…09-…sh`)
 The bash scripts no longer ship; `authsetup` reads the **same `config/` files** and writes compatible credential files, so your config migrates as-is. What moves is where credentials live: from the repo's `./credentials/` to `~/.authmesh/invoicer/`.
@@ -71,17 +77,19 @@ Kits live in the SDK repository (`github.com/ab0t-com/auth-sdk-go`, folder `migr
 4. By hand instead: `bash <kit>/migrate-check.sh .`, fix each printed site per `MIGRATION.md`, bump, rebuild. The authoritative stop condition is the clean build; older kits' checkers may keep flagging identically named fields on your own types, which you triage.
 5. Anything the kit marks **SECURITY** (for example `Authorize` now making a real scoped decision) gets a human look: a test that used to pass with `true` may now correctly be `false`. Fix the assertion, never the behaviour.
 
-The two most recent hops need no source change, but read them:
+These hops need no source change, but read them:
 - **v0.11.2 → v0.12.0** (behavioural): validation answers are **cached by default** (API key 60 s, user token 15 s, permission decision 15 s), so a revocation can take that long to reach your process. Opt out with `auth.WithValidationCache(0)`; bypass for one sensitive call with `auth.WithFreshValidation(ctx)`. Tests that flip a fake auth server's answer mid-test should build the client with the fake's `NewClient()`. New: `VerifyAccessTokenLocal` (no network call; cannot see logout).
 - **v0.12.0 → v0.12.1** (bug fix + additive): the `authmw` middleware answers **401, not 503**, when the auth service rejects a token (and `FailOpen` no longer lets such a request through). New, opt-in: `WithExpectedJWTAudience` (checks your audience on user tokens only, so mesh service keys still pass; SOP 06), `RequireIdentity`, `IncludePermissions`, `JSONDenial`. Clients that retried on 503 now correctly re-authenticate.
+- **v0.12.4 → v0.12.5** (bug fix + additive): a successful reply with no boolean decision (empty, `204`, `{}`, `null`, a string) is the new `ErrMalformedDecision` (wraps `ErrUnavailable`), so `authmw` answers **503** and caches nothing, where it used to say "denied" / "invalid token". A test stub that returns `{}` and expects a deny now gets that error. With `authmw.Gate{FailOpen: true}` such a reply now lets the request through with no identity, as FailOpen already did for an outage. New: `*MFARequiredError` from `Login` / `OrgLogin` and `VerifyMFA` to finish the sign-in (SOP 06). The kit's checker is advisory (test stubs, code that reads a sign-in's 403).
 
 The whole entrypoint is `migrations/init.md` in the SDK repo, written to be pasted into your assistant.
 
 ### D. Upgrade `ab0t_auth` in a Python service
 ```
-pip install --upgrade "git+https://github.com/ab0t-com/auth_wrapper.git@v0.1.4"    # the tag you upgrade to
+pip install --upgrade "git+https://github.com/ab0t-com/auth_wrapper.git@v0.1.7"    # the tag you upgrade to
 ```
 Kits live in that repository too (`migrations/vFROM-to-vTO/`; they are not part of the installed package, so fetch them from the repository at the release you upgrade to). **0.1.3 → 0.1.4** has no source change but changes cache defaults to match the Go SDK: permission decisions 15 s allowed / 5 s denied (was 30 s), API keys now cached 60 s / 10 s (were checked on every request), unknown-`kid` key refetch at most once a minute. A revoked key can therefore keep working on your service for up to 60 s. For sensitive routes pass `fresh=True` to the dependency; every TTL is configurable (`AB0T_AUTH_*_CACHE_*`, `0` disables). Run the kit's `migrate-check.sh /path/to/your/service`, then your test suite.
+**0.1.6 → 0.1.7** needs no code change (its kit has `MIGRATION.md` and `CLIENT_NOTICE.md`, no checker): a successful reply with no boolean decision is now a `503` "try again" (never cached) instead of a `403` / `401 "Invalid API key"`; `login()` raises `MFARequired` (still a `PermissionDeniedError`) for a sign-in that needs a second step, finished with `verify_mfa`; a delegated request carries `acting_as`, `delegation_scope`, `delegation_chain` and `is_delegation` on the user (SOP 06).
 
 ### E. Your `permissions.json` as the schema grows
 New fields are additive and ignored by older binaries. To adopt the scope model (SOP 01, in `authsetup` since 0.5.21): add `"scope": "platform"` to the few cross-customer permissions, `authsetup --config-dir ./config validate` (it now checks reach words and defaults), then `authsetup --env dev --config-dir ./config up`. Nothing else changes; a file without `scope` keeps working exactly as before.

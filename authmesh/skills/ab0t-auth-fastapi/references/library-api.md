@@ -1,6 +1,6 @@
 # Library API Reference (Quick Reference)
 
-> Checked against ab0t-auth **v0.1.4**. The library's own README is the full reference: https://github.com/ab0t-com/auth_wrapper (install: `pip install "git+https://github.com/ab0t-com/auth_wrapper.git@v0.1.4"`).
+> Checked against ab0t-auth **v0.1.4**. The library's own README is the full reference: https://github.com/ab0t-com/auth_wrapper (install the latest release: `pip install "git+https://github.com/ab0t-com/auth_wrapper.git@v0.1.7"`).
 
 ## Core Imports and Signatures
 

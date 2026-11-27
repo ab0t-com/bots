@@ -40,7 +40,8 @@
     "what does authsetup run step NN create and where",
     "why does authsetup say <message>",
     "does my installed authsetup match the version these SOPs describe (VERSION)",
-    "who holds which of my service's platform permissions"
+    "who holds which of my service's platform permissions",
+    "does org X require a second sign-in step, and for whom (authsetup mfa-policy get)"
   ],
   "version_file": "VERSION",
   "dangerous_defaults": [
@@ -48,5 +49,5 @@
     "a NEXT line printed when no target was chosen has no --env; pasted as is, it targets prod",
     "the default credentials directory ~/.authmesh/<service>/ holds every environment, prod included"
   ],
-  "verified_against": { "authsetup": "0.5.29 (help, source, migration kits v0.5.23-to-v0.5.24 … v0.5.28-to-v0.5.29; sop_command_lint 0 offenders)", "auth-sdk-go": "v0.12.1", "ab0t-auth": "0.1.5", "date": "2026-10-29" }
+  "verified_against": { "authsetup": "0.5.30 (help, source, CHANGELOG, migration kits v0.5.23-to-v0.5.24 … v0.5.29-to-v0.5.30; sop_command_lint 0 offenders, also REQUIRE_TARGET=1 and ALL_SKILLS=1)", "auth-sdk-go": "v0.12.5 (CHANGELOG, migration kit, source)", "ab0t-auth": "0.1.7 (CHANGELOG, migration kit, source)", "date": "2026-11-27" }
 }

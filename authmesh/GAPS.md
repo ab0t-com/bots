@@ -1,6 +1,6 @@
 # GAPS — every **Coming** item in the SOPs, in one table
 
-Each row is something the SOPs describe as the ideal flow that `authsetup` (checked against **0.5.25**, see `VERSION`) does not do yet. This is the spec list. When a row ships, update the SOP and delete the row. Row numbers are stable (the CLI's own help cites some of them), so a shipped row's number is never reused.
+Each row is something the SOPs describe as the ideal flow that `authsetup` (checked against **0.5.30**, see `VERSION`) does not do yet. This is the spec list. When a row ships, update the SOP and delete the row. Row numbers are stable (the CLI's own help cites some of them), so a shipped row's number is never reused.
 
 **Shipped, rows deleted:**
 - **0.5.21** (scope model): #1 `scope: "org" | "platform"` read by `validate` and sent at registration · #2 step 01 mints the service key without a platform admin (for a service that declares `scope`) · #3 `grant-platform` / `revoke-platform` · #4 reach-word lint · #5 `risk_level: high|critical` refused in any default · #23 who holds a platform permission (`platform-holders`).
@@ -9,13 +9,14 @@ Each row is something the SOPs describe as the ideal flow that `authsetup` (chec
 - **0.5.25**: shipped without a row: `authsetup bot install | status | uninstall` (Ally from the binary, offline and
   version-matched), `skills install` installs every bundled client skill, `destroy` names only the env's `*.<env>.json` files.
 - **0.5.27**: shipped without a row: a REVOKED service key is re-minted by `run`/`up` (step 01; dead entry moved to `.archive/`; a failed check never re-mints) — the revoked-key half of #31; `run --json` / `up --json`.
+- **0.5.30**: shipped without a row: `mfa-policy get|set`; `obo-enable --allow-write` and the registry's read-only declaration; a clear message for a sign-in that needs a second step.
 - **0.5.24**: #41 step 06 removes its test user. Also shipped without a row: the schema name checked before anything is created, plain-language ownership messages, NEXT lines that keep the target, credentials sent only to the configured origin, `doctor --strict`.
 
 | # | item | SOP | why users want it | today |
 |---|---|---|---|---|
 | 6 | **Partner tier moves approved by the provider's admin land in the partner's sub-org automatically** (scope model) | 01, 11, 12 | no platform staff when a partner needs a higher tier | in-house `run 07` against a declaring provider: done by the provider's admin during the run; external `connect` partners: the provider moves them by API (SOP 12 step 4) plus `grant-platform --org` |
 | 7 | **Owner reassignment revokes everything the old owner handed out** (scope model) | 01, 10, 17 | clean handover | manual |
-| 8 | **`authsetup login`**: sign in as a person; the tool acts as you | 03, 17 | identity today is "whichever credentials folder" | `accounts`, `info`, `--as <name>`; waits on a device sign-in flow in the auth service |
+| 8 | **`authsetup login`**: sign in as a person; the tool acts as you | 03, 17 | identity today is "whichever credentials folder" | `accounts`, `info`, `--as <name>`; the auth service's device sign-in (RFC 8628) is answered by only part of the service so far |
 | 12 | **Roles that confer their permissions** (server-side role resolution) | 04 | the config already lists them | role sets a name only; permissions via `default_grant`, teams, `backfill --extra-perm` |
 | 16 | **Logo upload** | 07 | not everyone hosts assets | `logo_url` must be a hosted `http(s)` URL |
 | 17 | **SSO/social switches in `hosted-login.json`** | 07 | one file for the page | configured on the auth `/providers` API |

@@ -65,6 +65,19 @@ Carol gets an email with a link on the auth service; after clicking she is sent 
 
 **5. Remove someone.** Remove the membership in the org (and, for a workspace owner, the workspace org). Access ends immediately for new tokens; a live token lasts until it expires (15 minutes) unless your backend checks permissions server-side (SOP 06, `permission_check_mode="server"`), in which case it ends now.
 
+**6. Ask for a second sign-in step (MFA), if your customers need it.** Off unless you turn it on, per org. `always` asks everyone, `admins` asks owners and admins only; the second step is a passkey, an authenticator app or a recovery code. Preview, then apply, as your service admin:
+```sh
+authsetup --env dev mfa-policy get --org <users org id>
+authsetup --env dev mfa-policy set --org <users org id> --require always --dry-run
+authsetup --env dev mfa-policy set --org <users org id> --require always
+```
+- **Which org.** The policy covers sign-ins *into* that org. Under `workspace-per-user` a sign-in lands in the person's own workspace, and that workspace's policy decides; the users org's policy does not reach it.
+- **What people see.** Your hosted login page asks for the second step by itself. Someone with nothing set up is asked to set up an authenticator app at their next sign-in and is shown recovery codes once. Their tokens then carry `amr` (for example `["pwd","otp","mfa"]`), `acr` and `auth_time`; a token without them did not prove a second step. A signed-in person can prove one later without signing out (`POST /auth/mfa/step-up`).
+- **If your app signs people in with a password itself** (not through the hosted page), a correct password into such an org answers `403` with `detail.code` `mfa_required` (or `mfa_enrollment_required`) and a short-lived `mfa_token`: a second step is needed, not a wrong password. The SDKs turn that into a typed error you can finish (SOP 06).
+- **Sign-ins that cannot ask for a second step are refused** in such an org: SSO / SAML / social sign-ins (unless `--federated-counts-as-mfa`: your identity provider already asks for one), switching into the org from a session that did not prove MFA, and your OAuth app's code exchange for such a session. API keys and service accounts are never asked.
+- **Someone lost their phone.** An admin of the person's home org clears their second factors: `POST /organizations/<org_id>/users/<user_id>/mfa/reset` (removes the authenticator app and recovery codes, revokes passkeys). They set up again at the next sign-in.
+- **Undo:** `authsetup --env dev mfa-policy set --org <users org id> --require off` takes effect at once.
+
 ## What you'll see
 
 `run 04` prints `create team "Default Users" with 1 default_grant permissions` the first time, and later `team "Default Users" already carries all N default_grant permissions`. Step 06 proves a brand-new signup holds every default. Under `workspace-per-user`, step 06 adds `workspace materialization is event-driven`: the workspace appears moments after sign-up, so a login *immediately* after registering may still land on the parent once.
@@ -75,6 +88,8 @@ Carol gets an email with a link on the auth service; after clicking she is sent 
 - `end-users org "invoicer-users" already exists but is not visible to this admin`: a half-finished earlier run. Do not create a second one; contact the platform team to repair membership, then re-run.
 - A workspace owner gets `403` on something you just made a default: that workspace's team has the old copy. `authsetup --env dev backfill --only-org <workspace org id>` changes it if your service admin is a member there; otherwise it says `NOT changed … not a member`, and the owner adds the permission to the workspace's default team, signed in to that workspace (SOP 13).
 - Switching `flat` → `workspace-per-user` later: only **new** signups get workspaces. Existing users keep the shared space. Plan the switch before launch if you can.
+- `mfa-policy set` answers `403`: your service admin needs `org.admin` in that org (`org.read` to read). `503`: the auth service was unavailable and nothing changed; retry. `already matches — nothing changed`: the org already has that policy.
+- After turning MFA on, your users' SSO or social sign-in fails with `mfa_required`: expected; either they sign in with a password and second step, or you set `--federated-counts-as-mfa` because your identity provider already asks for one.
 
 ## Coming
 

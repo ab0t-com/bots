@@ -154,6 +154,41 @@ The app must be a confidential client with a registered scope ceiling;
 `--to` is the resource's service_audience. Auth records it now; the per-person
 token exchange that uses it is a later auth release. `authsetup connection --help`.
 
+## Require a second sign-in step (MFA policy, 0.5.30)
+
+An org can require multi-factor authentication after the password: `always` (everyone), `admins` (owners and
+admins only) or `off` (the default). Second factors: passkeys, an authenticator app (`totp`), recovery codes.
+Your service admin reads / sets it — your service org by default, `--org` for another org you administer
+(e.g. your `-users` org). `set` sends only what differs; if the org already has that policy it says
+`already matches — nothing changed` and writes nothing.
+```bash
+authsetup --env dev mfa-policy get                                      # read (add --json for agents)
+authsetup --env dev mfa-policy set --require always --dry-run           # preview
+authsetup --env dev mfa-policy set --require always                     # people are asked at their next sign-in
+authsetup --env dev mfa-policy set --require always --methods passkey --phishing-resistant-only   # passkeys only
+authsetup --env dev mfa-policy set --require off                        # undo, immediately
+```
+Turning it on also refuses SSO / SAML / social sign-ins into that org unless you pass
+`--federated-counts-as-mfa` (your identity provider already asks for a second factor). 403 = you need
+`org.admin` in that org; 503 = the auth service is unavailable, nothing changed — retry.
+A person whose org requires MFA cannot be signed in by authsetup with a password (it cannot show the second
+step): for `obo-enable`, sign them in on the org's hosted page and pass `--subject-token`.
+
+## On-behalf-of (`obo-actor`, `obo-enable`, `obo-disable`)
+
+`obo-actor` gives an app or agent its identity (a service account + confidential client; the secret is shown
+once); `obo-enable` records one person's grant "this app may act for me with these permissions", with that
+person's own token; `obo-disable` revokes it. Preview each with `--dry-run`.
+- **Read-only by default.** The action word may be in either position (`workspace.read.drive` or
+  `audit.events.read`) and must be read / list / get / view / describe / show / search; any write, create,
+  update, delete, admin, execute, manage, cross_tenant or impersonate word after the service, or a wildcard,
+  is refused. A service that declares `read_only_permissions` in its registry entry narrows this to its own
+  list; an unreadable registry stops `obo-enable` (retry) rather than granting blind.
+- **Writes** need `--allow-write` (the person's explicit consent). admin, cross_tenant, impersonate and
+  wildcards are never delegated, even with it; the auth service still refuses what the person does not hold.
+- **MFA subjects:** see the section above; pass `--subject-token`.
+Wire contract, SDK calls, error table and the newer delegation features: the `auth-obo-token-exchange` skill.
+
 ## What this tool does NOT do (yet)
 
 - Custom roles in `roles[]` set the *default role name* only — the auth

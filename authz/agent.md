@@ -74,6 +74,10 @@ working auth, drive the tenancy + runtime too — load **`zzb-auth-as-code`**:
 provisioning — but `zzb apply` / `--with-tenancy` now DRIVE it for you, so you can guide
 the whole flow. If the user only needs permissions modeled, stay in the modeling
 protocol; if they want the whole tenant stood up, reach for `zzb-auth-as-code`.
+A question about which mesh permissions are read-only or high risk (the registry's
+`read_only_permissions` / `high_risk_permissions`, what an agent may be delegated) is about
+permission names, not relationships: `README.md` here has the short answer; delegation itself is
+Ally's (`auth-obo-token-exchange`).
 
 ## What "done" looks like
 The user's intent is expressed as a published zzb model + relationships that `zzb

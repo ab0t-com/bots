@@ -18,6 +18,12 @@
 ```
 The value is a duration: `800ms`, `2s`, `60s`; `uj validate` and `uj lint` refuse anything else (`within: fast`). uj times the request (sending it and reading the whole response). Slower than the budget is a **FAIL**, so a slow regression blocks the merge like a functional bug. Set budgets from what customers tolerate, with headroom for a noisy CI runner; a budget that flaps is worse than none (SOP 14, flaky triage).
 
+**Cost journeys: never invent the number.** A *cost* journey asks "does this change make the common path slower or heavier for everyone else?" (for example: turning a feature on for one customer must not slow sign-in for the others). Write it like this:
+- Say what is measured and under which conditions: the target, the machine, how many runs, what else was running.
+- Record the figures, median and worst, every run (step 5 gives you the per-step `ms`).
+- Gate only on what someone owns: a `within:` budget that an owner set from what customers tolerate, or facts you can count and that the design fixes (one extra call, how much is stored per sign-in, how long it lives, that it is gone after use).
+- No owned budget yet? Do not make one up to have something to assert. Leave `within:` off, keep recording the figures, and write a dated note next to the journey (a *waiver*) that names the step, the measured median and worst, and who owes the budget. A made-up budget that passes proves nothing; one that fails sends people chasing a number nobody chose.
+
 **2. Run the suite with several journeys at once (a concurrency smoke, not a load test).**
 ```sh
 uj run journeys/ --target staging --parallel 8

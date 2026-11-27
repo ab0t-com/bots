@@ -8,7 +8,7 @@ This folder is a complete, client-facing system for using the ab0t auth mesh thr
 - `skills/ally-mesh-client/SKILL.md` — the skill Ally loads; it routes to the SOPs.
   The other folders under `skills/` are the companion skills Ally may load by name (copied here so
   the bot stands alone; `authsetup-cli` is the one the binary itself bundles).
-- `VERSION` — the `authsetup` version these pages were checked against (`authsetup_version: 0.5.29`).
+- `VERSION` — the `authsetup` version these pages were checked against (`authsetup_version: 0.5.30`).
 - `bot.json` — the manifest (jobs, SOPs, hand-offs, dangerous defaults, `verified_against`).
 - `install.sh` — installs Ally into Claude Code (downloads this folder, symlinks agent + skills).
 - `GAPS.md` — every **Coming** item across the SOPs; the `authsetup` spec list.
@@ -39,7 +39,7 @@ Then start a new Claude Code session and say `@agent-ally`, or "set up auth for 
 "connect to billing", "my users get 403". Ally installs `authsetup` with you (SOP 03):
 ```sh
 curl -fsSL https://raw.githubusercontent.com/ab0t-com/clientsetup/main/install.sh | sh
-authsetup version                  # should match VERSION here (0.5.29); older → authsetup update
+authsetup version                  # should match VERSION here (0.5.30); older → authsetup update
 authsetup skills install           # the bundled client skills (authsetup-cli and the rest), which Ally also uses
 ```
 By hand instead: symlink `agent.md` to `~/.claude/agents/ally.md` (or `.claude/agents/ally.md` in one
@@ -69,7 +69,8 @@ updated first (SOP 15), a newer one means these pages may lag (Ally then trusts 
 Every command, flag and message in the SOPs was checked against `authsetup` 0.5.25 (its `--help`, its
 source and its migration kits `migrations/v0.5.23-to-v0.5.24/` and `v0.5.24-to-v0.5.25/` in
 `github.com/ab0t-com/clientsetup`). From 0.5.25 the binary embeds this folder (`authsetup bot install`), so each
-release carries the Ally that matches it.
+release carries the Ally that matches it. Last re-checked against `authsetup` 0.5.30 (its help, source,
+CHANGELOG and kit `migrations/v0.5.29-to-v0.5.30/`), `ab0t_auth` 0.1.7 and `auth-sdk-go` v0.12.5.
 `tests/sop_command_lint.sh <path-to-authsetup>` re-checks every command and flag mechanically; run it
 after each `authsetup` release. Where the tool does not do something yet, the SOP says **Coming** and
 gives today's workaround; `GAPS.md` collects them. When a gap ships, update the SOP, remove the row, and

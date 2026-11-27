@@ -40,10 +40,12 @@ Both `quotactl` commands connect to your declared stores (and would create decla
 |---|---|---|
 | `503 {"detail":"quota engine error"}` | `Router` returned a key not in config (`engine: unknown resource_key`), or Redis failed, fail-closed | add the resource (SOP 14 step 3); check Redis |
 | `401 {"detail":"identity required"}` | `Identity` errored | auth middleware must run first |
-| every request `X-Quota-Reason: enforcement_disabled` | `enforcement.enabled` absent/false | set it |
+| every request `X-Quota-Reason: enforcement_disabled` | `enforcement.enabled` is `false` (or absent, on Go before v0.3.0) | set it |
+| after upgrading to Go v0.3.0, requests that were always allowed now get `429` | the config file omits `enforcement.enabled`, which now means enforced (startup warned `enforcement.enabled is not set: the default is now true …`) | intended: shadow first (`"shadow_mode": true`, SOP 06), or write `"enforcement": {"enabled": false}` to keep the old behaviour |
+| startup warning `tier "<id>": credit_grant.reset_on_downgrade is not set …` | that tier's grant omits the key; it now loads as `true` (Python always; Go since v0.3.0) | write `true` or `false` explicitly |
 | `X-Quota-Reason: shadow_would_deny` with `200` | shadow on | expected; SOP 06 |
 | `429 reason tier_not_in_config` | provider returned a tier not in `tiers[]` | add tier / fix map; not softened by shadow |
-| `200 reason tier_unresolved` | no user/org or lookup failed; fail-open | check claims / provider |
+| `503 reason tier_unresolved` (v0.1.12 and earlier: `200`) | no user/org or lookup failed; fail-closed since v0.2.0 | check claims / provider; opt-out `enforcement.allow_unknown_tier` |
 | `429 reason global_kill_switch` | you flipped it | flip back when safe |
 | `X-Quota-Reason: per_user_exceeded` | per-user sub-limit (gauges) | expected |
 | `recount_fail_open` / `recount_source_unavailable_kept_deny` | truth provider unavailable during a deny | check the provider; gauges fail open, meters keep the deny |
@@ -61,6 +63,8 @@ Both `quotactl` commands connect to your declared stores (and would create decla
 | `405` / `413 {"detail":"body too large"}` (v0.1.10) | not a POST / body over 1 MiB | send POST; something other than auth is calling the receiver |
 | `200 {"status":"ignored"}` | no handler for that type | pass `CreditGranter` / register a handler |
 | ledger `skipped`, reason `credit_grant trigger is …, not signup: <tier>` (v0.1.10) | the tier's grant is not a sign-up grant (e.g. a monthly refill) | expected; on v0.1.9 such grants were handed out on join (SOP 10 step 1) |
+| a person who joined with an existing account got no sign-up gift | `auth.user.registered` is sent only for a new account; a join is `org.member.added` | opt in with `"auth_events": {"grant_on_member_joined": true}` and subscribe the webhook to `org.member.added` (Go v0.3.0, Python 0.7.1; SOP 10) |
+| startup refuses: `auth_events` … `Allowed: grant_on_member_joined` / `expected true/false` | a typo or a non-boolean in the `auth_events` block | the block takes only `grant_on_member_joined`, a boolean |
 | `WhyOff credit_grant: no CreditGranter supplied; default handler not registered` | as it says | SOP 10 step 2 |
 | `auth-event auto-subscribe skipped: missing one of AB0T_AUTH_AUTH_URL, AB0T_AUTH_ADMIN_TOKEN, AB0T_AUTH_WEBHOOK_PUBLIC_URL, AB0T_AUTH_WEBHOOK_SECRET` | CLI or `AutoSubscribeAuthEvents` env | set all four |
 | v0.1.9: `subscription_id:` printed empty, with `auth-event auto-subscribe: create failed err="HTTP 401: …"` (exit code still `0`) · v0.1.10: non-zero exit naming `HTTP 401` (token rejected or expired) or `HTTP 403` (token lacks `events.read` / `events.subscribe` / `events.delete`) | admin token expired or lacks a permission; nothing registered | fresh token, re-run |
@@ -89,6 +93,10 @@ Both `quotactl` commands connect to your declared stores (and would create decla
 | 409 | `Concurrent reservation update conflict; retry request` (and commit/refund/balance variants) | retry |
 | 409 | `Reservation is not eligible for settlement` · `Reservation has already been settled` | look at the books; never infer |
 | 409 | `Reset rejected: source tier mismatch` | correct refusal; credit preserved on purpose |
+| 403 | `{"code": "HOLD_NOT_OPENED_BY_CALLER"}` `Only the service that opened this hold may settle or release it` | close the hold with the credential (or org) that opened it (SOP 11 step 8) |
+| 403 | `{"code": "BRIDGE_SELF_RELEASE_FORBIDDEN"}` `An organization cannot release its own quota slots` | bridge mode: decrement with your service's key, not the customer org's (SOP 11 step 8) |
+| 400 | `{"code": "AMOUNT_ABOVE_LIMIT"}` `Reservation amount exceeds the per-reservation maximum` | smaller holds, or ask the platform team about the ceiling |
+| 422 | `{"code": "PRICE_NOT_DECLARED"}` `No price is declared for this product` · `{"code": "PRICE_MISMATCH"}` `The rate differs from the declared price for this product` | declare the product in `pricing.products` / send the declared rate (SOP 11 step 7) |
 | 422 | `estimated_cost must be positive` · `estimated_cost exceeds maximum allowed (100,000)` · `must be a decimal number` · `must not be negative` · `exceeds maximum allowed (1,000,000)` · blank `idempotency_key` | your body |
 | 429 | `Reserve rate limit exceeded (60/min/org).` · `{"error":"daily_limit_exceeded",…}` · `monthly_limit_exceeded` | back off; show `reset_time` |
 | 503 | `Quota service temporarily unavailable` · `Quota module not initialized` | billing's quota module; platform team |

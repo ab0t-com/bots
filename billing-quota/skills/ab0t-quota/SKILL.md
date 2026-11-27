@@ -40,9 +40,9 @@ customer pays → payment (Stripe) → billing: balance + tier → the guard see
 2. Write `quota-config.json` with `enforcement: {enabled: true, shadow_mode: true}` (SOP 04).
 3. Add the library (versions are git tags; pin them):
    ```sh
-   go get github.com/ab0t-com/ab0t-quota-go@v0.1.10
-   go install github.com/ab0t-com/ab0t-quota-go/cmd/quotactl@v0.1.10
-   pip install "ab0t-quota[all] @ git+https://github.com/ab0t-com/ab0t-quota.git@v0.6.7"   # Python instead
+   go get github.com/ab0t-com/ab0t-quota-go@v0.3.0
+   go install github.com/ab0t-com/ab0t-quota-go/cmd/quotactl@v0.3.0
+   pip install "ab0t-quota[all] @ git+https://github.com/ab0t-com/ab0t-quota.git@v0.7.1"   # Python instead
    ```
    v0.1.9 still works; the SOPs mark its workarounds "on v0.1.9".
 4. Wire `quota.Setup`, `q.Middleware`, `q.Spend` (SOP 05, compiled code there).
@@ -61,7 +61,7 @@ customer pays → payment (Stripe) → billing: balance + tier → the guard see
 
 | mistake | what you see | fix |
 |---|---|---|
-| `enforcement.enabled` left out | every request `X-Quota-Reason: enforcement_disabled` | write it (SOP 04) |
+| `enforcement.enabled` left out | Go before v0.3.0: every request `X-Quota-Reason: enforcement_disabled`; Python, and Go from v0.3.0: limits enforced, with a startup warning | write it (SOP 04); check before a Go upgrade (SOP 16) |
 | no Redis declared | `ab0t-quota-go config error [QUOTA-CFG-001] — Redis counter store URL is not declared.` | `storage.redis_url` or `QUOTA_REDIS_URL`; `"memory://"` for one dev process |
 | v0.1.9: receiver mounted at its full path | auth events answer `404 page not found`; no sign-up credit | `http.StripPrefix("/api/quotas", q.WebhookHandler())` (SOP 05; works on both versions; v0.1.10 also answers at the full path) |
 | billing URL set before paid mode is ready | `quota.Setup: enable_paid but the billing chain is SEVERED — …` | not metering yet: `Options.EnablePaid=&false` (SOP 05 step 4); `outbox.allow_ephemeral: true` is dev only |

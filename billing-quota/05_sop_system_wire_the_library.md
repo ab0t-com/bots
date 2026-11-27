@@ -8,10 +8,10 @@
 
 **1. Install, pinned.** The library is pre-1.0; the version lives in the git tag and breaking changes have shipped as patches, so pin and read the changelog on every bump (SOP 16).
 ```sh
-go get github.com/ab0t-com/ab0t-quota-go@v0.1.10
-go install github.com/ab0t-com/ab0t-quota-go/cmd/quotactl@v0.1.10     # the companion CLI; `quotactl --version` prints v0.1.10
+go get github.com/ab0t-com/ab0t-quota-go@v0.3.0
+go install github.com/ab0t-com/ab0t-quota-go/cmd/quotactl@v0.3.0     # the companion CLI; `quotactl --version` prints v0.3.0
 ```
-v0.1.9 still works with the workarounds marked "on v0.1.9" in these SOPs (its `quotactl --version` prints `dev`). Moving from v0.1.9 to v0.1.10 changes no exported API; read the library's `migrations/v0.1.9-to-v0.1.10/MIGRATION.md` and run its read-only checker (SOP 16).
+v0.1.9 still works with the workarounds marked "on v0.1.9" in these SOPs (its `quotactl --version` prints `dev`). Upgrading an existing service: read the library's `migrations/vFROM-to-vTO/MIGRATION.md` for each step and run its read-only checker (SOP 16). v0.1.12 → v0.2.0 is a BREAKING minor: an unresolved tier is now refused (`503`, `reason: tier_unresolved`) instead of admitted with no limit. v0.2.0 → v0.3.0 changes one default: a config file that omits `enforcement.enabled` now runs **enforced** (it allowed everything before); write the key either way (SOP 16).
 
 The library's `README.md` is current from v0.1.10: its minimal example is `examples/basic/main.go` verbatim. **On v0.1.9** the README is stale: its "minimal example" (`quota.Config{…}`, `qctx.Mount`, `CheckBundle`, `quota.WriteDenial`) and its env-var table describe an older API and do **not** match the code; use the surface below (it compiles against both versions) and `examples/basic/main.go`.
 
@@ -89,7 +89,7 @@ curl -sI https://invoicer.dev.acme.example/healthz | grep -ci x-quota          #
 ## Steps (Python, FastAPI)
 
 ```
-pip install "ab0t-quota[all] @ git+https://github.com/ab0t-com/ab0t-quota.git@v0.6.7"
+pip install "ab0t-quota[all] @ git+https://github.com/ab0t-com/ab0t-quota.git@v0.7.1"
 ```
 ```python
 from ab0t_quota import setup_quota
@@ -115,7 +115,7 @@ HTTP/1.1 429  Content-Type: application/json
  "resource":"invoicer.invoices","tier":"free","used":20,"limit":20,"upgrade_url":"https://invoicer.acme.example/upgrade"}
 ```
 The Python middleware also sends `Retry-After` (60 seconds unless the engine knows better); the Go middleware sends none on either version, so a Go service's clients must back off on their own.
-Other reasons you will meet: `near_warning`, `near_critical`, `burst_consumed` (allowed, warned), `unlimited`, `shadow_would_deny` (allowed; SOP 06), `tier_unresolved` (allowed, fail-open), `tier_not_in_config` (denied), `global_kill_switch` (denied), `enforcement_disabled` (allowed).
+Other reasons you will meet: `near_warning`, `near_critical`, `burst_consumed` (allowed, warned), `unlimited`, `shadow_would_deny` (allowed; SOP 06), `tier_unresolved` (refused with `503` since Go v0.2.0 — fail closed; `"enforcement": {"allow_unknown_tier": true}` admits it with no limit, logged; v0.1.12 and earlier allowed it), `tier_not_in_config` (denied), `global_kill_switch` (denied), `enforcement_disabled` (allowed).
 
 ## If it goes wrong
 
@@ -124,7 +124,7 @@ Other reasons you will meet: `near_warning`, `near_critical`, `burst_consumed` (
 - `quota: unsafe Redis counter store (eviction)` / `quota: Redis cannot run the counter's Lua scripts` / `quota: unsupported or unverifiable Redis topology` — your Redis violates a gate: no `maxmemory-policy` eviction, scripting allowed, single node (or confirm with `storage.redis_cluster_confirmed_disabled`). `quotactl provision --local` starts a conforming dev Redis on port 6399; `quotactl provision --emit compose|terraform|acl|iam` prints the artefacts for real infra.
 - `503 {"detail":"quota engine error"}` on a route — the `Router` returned a `resource_key` that is not in `quota-config.json` (`engine: unknown resource_key`), or Redis failed at runtime, and `FailOpen` is false. Fix the key; keep fail-closed on spend paths.
 - `401 {"detail":"identity required"}` — your `Identity` callback returned an error; the auth middleware did not run first.
-- Every request allowed with `X-Quota-Reason: enforcement_disabled` — `enforcement.enabled` is missing or false.
+- Every request allowed with `X-Quota-Reason: enforcement_disabled` — `enforcement.enabled` is `false` (or, on Go before v0.3.0, missing).
 - No headers at all — the path is exempt or `Router` returned `""`.
 - Auth events to `/api/quotas/_webhooks/auth` answer `404 page not found` — on v0.1.9, the receiver was mounted at its full path without `http.StripPrefix` (step 2). On v0.1.10 the receiver answers any path ending in `/_webhooks/auth`; a `404` there means the request never reached it (check the mux pattern and the subscription's `--prefix`).
 - `Setup` refuses with `quota.Setup: enable_paid but the billing chain is SEVERED — …` right after you set `AB0T_QUOTA_BILLING_URL` — paid mode is on without a durable outbox (step 4). On v0.1.10 the message continues `Paid mode is on because AB0T_QUOTA_BILLING_URL is set (wiring billing asserts paid mode); if this service does not meter usage into billing yet (limits and/or sign-up credit only), pass Options.EnablePaid=&false`. Pass `EnablePaid: &paidOff` (both versions), or finish SOP 11 step 6.

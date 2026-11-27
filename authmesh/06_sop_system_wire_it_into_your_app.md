@@ -30,8 +30,8 @@ Two sign-in clients exist on purpose: `oauth-client.dev.json` is for your **own 
 
 *Python (FastAPI), with `ab0t_auth`:*
 ```
-# requirements.txt  (or: pip install "git+https://github.com/ab0t-com/auth_wrapper.git@v0.1.4")
-ab0t-auth @ git+https://github.com/ab0t-com/auth_wrapper.git@v0.1.4
+# requirements.txt  (or: pip install "git+https://github.com/ab0t-com/auth_wrapper.git@v0.1.7")
+ab0t-auth @ git+https://github.com/ab0t-com/auth_wrapper.git@v0.1.7
 ```
 ```python
 # app/auth.py
@@ -56,7 +56,7 @@ From `ab0t_auth` 0.1.4 answers are cached briefly by default: a revoked grant st
 
 *Go, with `auth-sdk-go`:*
 ```sh
-go get github.com/ab0t-com/auth-sdk-go@latest      # v0.12.1 or later
+go get github.com/ab0t-com/auth-sdk-go@latest      # v0.12.5 or later
 ```
 ```go
 import auth "github.com/ab0t-com/auth-sdk-go"
@@ -89,6 +89,11 @@ Which audience option: `WithExpectedJWTAudience` (v0.12.1) checks user tokens on
 For another service's key, `POST /auth/validate-api-key {"api_key": …, "required_permissions": [...]}` (a key's `permissions` come back without asking). Both answer `{valid, user_id, org_id, permissions, …}`. The live contract is `/openapi.json` on your environment's auth URL (`authsetup env` shows it).
 
 *Does the validate call need your service key?* No. `/auth/validate-token` and `/auth/validate-api-key` are open on purpose: the auth service checks the token or key in the body. Today it ignores an `X-API-Key` header on these two calls, and the answer is the same with or without one. Your service key is for calls your service makes as itself, such as `POST /permissions/check` (which needs a caller credential) or another mesh service that takes your key. The Go SDK sends the key you gave `WithAPIKey` on every call, these two included, and that does no harm. When an environment rate-limits these two calls, it counts per calling IP address, not per key. Whether a later version will use a caller's key here (for rate limits or audit) has not been decided; nothing requires it today.
+
+*Three things the current SDKs (`ab0t_auth` 0.1.7, `auth-sdk-go` v0.12.5) handle for you:*
+- **A reply that says neither yes nor no is "try again".** A successful auth-service answer with no boolean decision (empty, `{}`, `null`, a string) is a `503`, never cached, never a `403` / `401` (Go: `ErrMalformedDecision`, which wraps `ErrUnavailable`). Keep it a `503`; do not map it to a deny or an allow.
+- **A sign-in that needs a second step** (the person's org requires MFA, SOP 09 step 6), when your backend signs people in with a password itself. Python: `login()` raises `MFARequired` (a `PermissionDeniedError`, so existing handlers still catch it) with `.mfa_token`, `.methods`, `.enrollment_required`; finish with `await verify_mfa(client, config, exc.mfa_token, "totp", code)` (`from ab0t_auth.client import login, verify_mfa`; `"recovery_code"` works the same way). Go: `Login` / `OrgLogin` return a `*auth.MFARequiredError` (`MFAToken`, `Methods`, `EnrollmentRequired`, `ExpiresIn`; `auth.IsMFARequired(err)`); finish with `c.VerifyMFA(ctx, m.MFAToken, "totp", code)`. An empty token means the sign-in cannot continue here (an admin has to help); `enrollment_required` means the person first sets up an authenticator app on your hosted sign-in page. The token is never in the error text. Orgs without MFA see no change.
+- **Who is acting.** When an app or agent calls you for a person (on-behalf-of), the user is the person and the actor rides along: Python `user.acting_as`, `user.delegation_scope`, `user.delegation_chain`, `user.is_delegation`; Go `actor.ActingAs`, `DelegationScope`, `DelegationChain`, `IsDelegation`. Record it in your audit trail ("the assistant changed this for Dana"). The `auth-obo-token-exchange` skill covers the calling side.
 
 **3. Frontend: sign people in.** Two choices (SOP 07 has the page itself; SOP 08 has drop-in widgets).
 

@@ -52,7 +52,7 @@ the auth-event subscription `AB0T_AUTH_AUTH_URL`, `AB0T_AUTH_ADMIN_TOKEN`,
 ## Do this (the default path)
 
 ```sh
-go get github.com/ab0t-com/ab0t-quota-go@v0.1.10    # v0.1.9 still works with the SOPs' "on v0.1.9" notes
+go get github.com/ab0t-com/ab0t-quota-go@v0.3.0     # v0.1.9 still works with the SOPs' "on v0.1.9" notes
 ```
 ```go
 q, err := quota.Setup(ctx, quota.Options{ConfigPath: "quota-config.json"})

@@ -52,6 +52,8 @@ diff <(jq -r '.results[] | "\(.id) \(.result)"' dev.json) <(jq -r '.results[] | 
 ```
 Any line in the diff is a behavioural difference. Run history keeps the targets apart, so a journey that passes on one and fails on the other is not marked flaky. Every step in the JSON carries `ms`, so compare speed the same way: `jq -r '.results[] | .id as $j | .steps[] | "\($j) \(.n) \(.ms)ms"' dev.json`.
 
+When both implementations serve customers at the same time (traffic split between an old and a new one), every line in that diff is something some of your customers see. Accept a difference only when its owner has signed it: keep a short register in the repo, one entry per accepted difference (an id, what differs in plain words, which implementation has it, who signed it and when, until when). Report a difference that matches an entry as **SIGNED** with its id, never as a plain pass, and treat every difference that is not in the register as a **FAIL**. Never widen an entry to make a run pass. uj does not read such a register itself; check the diff against it in the same CI step.
+
 **6. Prove a migration kept its promises.** Before switching traffic from the old service to the new one:
 ```sh
 uj contract --spec old-openapi.json --parity new-openapi.json

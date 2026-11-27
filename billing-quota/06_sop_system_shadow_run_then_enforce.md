@@ -42,9 +42,9 @@ Shadow: `200` with `X-Quota-Reason: shadow_would_deny` and a log line per would-
 
 ## If it goes wrong
 
-- Still no `429` after the flip: the config that shipped still says `shadow_mode: true`, or `enabled` is absent (allows everything, `enforcement_disabled`). `capabilities` tells you which.
+- Still no `429` after the flip: the config that shipped still says `shadow_mode: true`, or `enabled` is `false` (allows everything, `enforcement_disabled`; on Go before v0.3.0 an absent `enabled` did the same). `capabilities` tells you which.
 - Denials with `reason: tier_not_in_config`: your tier provider returned an id (`"starter"`) your `tiers[]` does not list. Add the tier or fix the mapping; this never softens in shadow.
-- Everything allowed with `reason: tier_unresolved`: `Identity` returned no user/org or the tier lookup failed; the library fails open here. Check the auth middleware runs first and the JWT carries `jwt_claim_key`.
+- `503` with `reason: tier_unresolved` (on v0.1.12 and earlier: everything allowed with that reason): `Identity` returned no user/org or the tier lookup failed; since v0.2.0 the library fails closed here (opt out: `"enforcement": {"allow_unknown_tier": true}`). Check the auth middleware runs first and the JWT carries `jwt_claim_key`.
 - A gauge over-counts (seats never go down): a termination path forgot `Release`. `q.Engine.ReconcileOrg(ctx, orgID, "")` repairs from your truth provider (SOP 13); never `redis-cli SET` a counter.
 - `doctor` exits `2` (`CONFIG ERROR — nothing was contacted:`) or `3` (`REACHABILITY (exit 3, never a gate verdict):`): config or network, not posture. Fix and re-run.
 - `doctor`/`capabilities` created DynamoDB tables you did not want: they run the real boot; declare DynamoDB only where you mean it.

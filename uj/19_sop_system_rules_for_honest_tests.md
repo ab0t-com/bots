@@ -28,7 +28,11 @@
 
 **11. Test what customers depend on, not what is easy.** Write the risks first, in the register in `.uj/risks.context`; then realistic sessions with the risky step checked along the way, abuse steps where an outsider must be refused (`expect: denied` passes only on a 4xx, never on a crash), and `covers:` naming the risk ids, so `uj coverage` lists what nothing watches yet (SOP 06). A gap you accept goes under "Not covered on purpose" with the reason, not out of sight.
 
-**12. Know what uj does not check.** uj does not follow `$ref` inside a journey's `schema`, does not check `enum` or `format`, and waits 30 seconds per request unless you raise it (`--timeout`, `UJ_TIMEOUT`). Do not read a green suite as proof of any of those. Certificates it does check: never set `UJ_INSECURE_TLS=1` outside a dev target with a self-signed certificate, or the check is gone.
+**12. No invented numbers.** A speed or cost check gates only on a budget someone owns, or on facts you can count; until an owner sets a budget, record the measured figures with their conditions and a dated note saying who owes it, and assert nothing about time (SOP 16).
+
+**13. An accepted difference is a signed one.** When two implementations of one service run side by side, a difference between them is a defect unless its owner signed it in a written register; report a signed one as SIGNED with its id, and every other one as FAIL (SOP 17 step 5).
+
+**14. Know what uj does not check.** uj does not follow `$ref` inside a journey's `schema`, does not check `enum` or `format`, and waits 30 seconds per request unless you raise it (`--timeout`, `UJ_TIMEOUT`). Do not read a green suite as proof of any of those. Certificates it does check: never set `UJ_INSECURE_TLS=1` outside a dev target with a self-signed certificate, or the check is gone.
 
 ## How uj backs each rule
 
@@ -45,7 +49,9 @@
 | 9 shared state | `conflicts: global:<name>` serialises under `--parallel`; JL007 | name the shared thing |
 | 10 human intents | intent required on every step; JL008, JL009; `uj explain` | write for Maya |
 | 11 risk first | the risk register, `covers:`, the GAPS list in `uj coverage`; JL013 for a session with no refusal step | choose and rank the risks (SOP 06) |
-| 12 limits | stated here; certificates verified | keep `UJ_INSECURE_TLS` out of staging and CI |
+| 12 no invented numbers | per-step `ms` in `--json`; `within:` budgets | own the budget, or record and waive |
+| 13 signed differences | two-target runs and their JSON | keep the register; fail what is not in it |
+| 14 limits | stated here; certificates verified | keep `UJ_INSECURE_TLS` out of staging and CI |
 
 ## Review checklist for a journey pull request
 

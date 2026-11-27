@@ -68,7 +68,8 @@ Rules the library enforces (and what it does not):
   (`use_it_or_lose_it` default, `rollover_capped` + `rollover_max_periods`, `persistent`),
   `destination` (`subscription_credit` default, `credit_balance`), `dedup` (`per_user_per_tier`
   default, `per_org_per_tier`, `per_user_global`, `per_org_global`), `reset_on_downgrade` /
-  `reset_on_upgrade` (default `false`; write them). Only `trigger: "signup"` is granted on auth
+  `reset_on_upgrade` (write them; omitted, `reset_on_upgrade` is `false` and `reset_on_downgrade` is
+  `true` from v0.3.0, `false` before, with a startup warning). Only `trigger: "signup"` is granted on auth
   events (v0.1.10; v0.1.9 granted any tier's grant there, SOP 10). Always write the trigger: Go
   treats a missing one as `signup`, Python grants nothing.
 - Legacy `initial_credit: "10.00"` on a tier becomes a `signup` grant with `lifecycle: persistent`
@@ -90,7 +91,8 @@ Rules the library enforces (and what it does not):
 
 | mistake | what you see |
 |---|---|
-| `enforcement.enabled` left out | nothing is ever denied: `X-Quota-Reason: enforcement_disabled` (v0.1.10 also warns at boot) |
+| `enforcement.enabled` left out | from v0.3.0: limits ENFORCED, startup warns `enforcement.enabled is not set: the default is now true …`; before v0.3.0: nothing is ever denied, `X-Quota-Reason: enforcement_disabled` (v0.1.10 warns at boot) |
+| `auth_events` with any key but `grant_on_member_joined`, or a non-boolean | refused at start-up (v0.3.0; SOP 10) |
 | a `reset_period` typo (`"month"`) | the accumulator never resets: a monthly cap becomes a lifetime cap (v0.1.10 warns at boot; v0.1.9 silent) |
 | config path in `AB0T_QUOTA_CONFIG_PATH` | ignored on both versions (v0.1.10 warns); the variable is `QUOTA_CONFIG_PATH` |
 | a paid tier without its grant | `tier "pro": billing_model "subscription_with_credits" requires credit_grant with trigger "subscription_invoice_paid"` |

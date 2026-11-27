@@ -75,6 +75,10 @@ under `authmesh_*` keys (PKCE values in `sessionStorage`); treat them as the SDK
 ## Without the SDK
 
 - Send people to the hosted page and back: `https://auth.service.ab0t.com/login/invoicer-users?redirect=<url>`.
+  Register your app's origin with the org (an OAuth app redirect URI, or `security.widget_allowed_origins` in the
+  org's login config) to return without a confirmation step; any other https site gets "Continue to <host>?" first,
+  and non-https values (except localhost) are refused. This only brings the person back; for a session in your app use
+  the SDK's OAuth flow.
 - Own the form yourself: `POST /organizations/invoicer-users/auth/login {email, password}`,
   `/auth/register`, `/auth/refresh`. You then own token storage and refresh, which is exactly what the
   SDK exists to get right; prefer the SDK.

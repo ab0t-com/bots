@@ -22,7 +22,8 @@ Exact commands, flags, files, and states for `authsetup` 0.5.24. When in doubt, 
 | `login-url` | no | Your users' hosted sign-in page; `--check` verifies it answers. |
 | `providers` / `connect <prov>` / `disconnect <prov>` | `connect`/`disconnect` yes | Mesh directory; self-register as a consumer and mint a scoped key; revoke + archive. |
 | `grant-platform` / `revoke-platform` / `platform-holders` | grant/revoke yes | Hand out / take back one of your `scope: "platform"` permissions with `--reason`; list holders. |
-| `obo-actor` / `obo-enable` / `obo-disable` | yes | On-behalf-of: actor identity, read-only delegation grant, revoke. |
+| `obo-actor` / `obo-enable` / `obo-disable` | yes | On-behalf-of: actor identity, delegation grant (read-only unless `--allow-write`; a service's registry `read_only_permissions` narrows a read-only grant; admin / cross_tenant / impersonate / wildcards never), revoke. A subject whose org requires MFA: `--subject-token` (0.5.30). |
+| `mfa-policy get\|set` | `set` yes | An org's multi-factor sign-in policy (0.5.30): `--require off\|always\|admins`, `--methods`, `--phishing-resistant-only`, `--enroll-at-sign-in`, `--federated-counts-as-mfa`, `--dry-run`, `--json`; `--org` (default your service org). `set` sends only what differs. |
 | `connection create\|list\|revoke` | create/revoke yes | App-to-app connections (`--consent admin\|user` required). |
 | `whois <id>` / `accounts` / `env` / `use-env` | `use-env` writes one local label | Reverse lookup; identities on this machine; environments; sticky default env. |
 | `update` / `migrate` | `update` swaps the binary; `migrate` imports bash-kit credentials | Self-update (sha256-verified); one-time import from the old bash kit. |

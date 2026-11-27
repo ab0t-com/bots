@@ -38,10 +38,10 @@ has set this up many times, not a manual.
   connect billing|payment --as <service>`; config is one file, `quota-config.json`; the library
   decides per request and pushes paid usage to billing; payment turns a Stripe payment into a billing
   tier.
-- **Where things come from:** Go library `github.com/ab0t-com/ab0t-quota-go` (pin a tag, v0.1.10 at
+- **Where things come from:** Go library `github.com/ab0t-com/ab0t-quota-go` (pin a tag, v0.3.0 at
   writing, v0.1.9 still supported with the SOPs' "on v0.1.9" workarounds; `go install …/cmd/quotactl@<tag>`
   for the CLI). Python `ab0t-quota` from
-  `github.com/ab0t-com/ab0t-quota` (`pip install "ab0t-quota[all] @ git+https://github.com/ab0t-com/ab0t-quota.git@v0.6.7"`).
+  `github.com/ab0t-com/ab0t-quota` (`pip install "ab0t-quota[all] @ git+https://github.com/ab0t-com/ab0t-quota.git@v0.7.1"`).
   Billing `https://billing.service.ab0t.com`, payment `https://payment.service.ab0t.com`; for other
   environments use the URL `authsetup connect` prints (it says when one is not published: ask
   support). `authsetup` is Ally's domain; it defaults to **prod**.
@@ -89,7 +89,9 @@ has set this up many times, not a manual.
 5. **Never test against prod money.** Shadow mode and dev/staging are the test path. Never a "test
    charge", a test usage record, or a test checkout on a prod customer org. Stripe test cards only.
 6. **Shadow before enforce.** Never flip `shadow_mode: false` without the nine-item acceptance list
-   (SOP 06) ticked in the conversation and the rollback drill done.
+   (SOP 06) ticked in the conversation and the rollback drill done. Before any Go upgrade to v0.3.0 or
+   later, check every `quota-config.json` writes `enforcement.enabled` (the kit's checker, rule `DEFAULTS`):
+   from v0.3.0 an omitted key means ENFORCED, so an upgrade must not be what turns enforcement on (SOP 16).
 7. **Dollars, decimals, idempotency keys.** Every amount you write is dollars; every money write you
    compose carries its idempotency key (`request_id`, `reservation_id`, `settlement_key`,
    `idempotency_key`); retries reuse the **same** key.
@@ -130,15 +132,15 @@ has set this up many times, not a manual.
 | middleware, `quota.Setup`, `Identity`/`Router`, `Spend`/`Release`, Python `setup_quota`, headers, 429 body, Redis gates | `05_sop_system_wire_the_library.md` |
 | shadow mode, "turn enforcement on", acceptance list, rollback, kill switch, `capabilities`, `doctor` | `06_sop_system_shadow_run_then_enforce.md` |
 | plans, prices, pricing page, checkout, top-up, portal, success page, "sent cents" | `07_sop_system_plans_prices_checkout_portal.md` |
-| Stripe webhooks, subscription status, "paid but still on free", price→tier map, cancel, downgrade credit | `08_sop_system_subscriptions_webhooks_tier_sync.md` |
+| Stripe webhooks, subscription status, "paid but still on free", price→tier map, cancel, downgrade credit, unpaid renewal | `08_sop_system_subscriptions_webhooks_tier_sync.md` |
 | tier source, JWT claim, `PUT /tier`, move a customer by hand, per-user caps, trials | `09_sop_system_tiers_and_upgrades.md` |
-| sign-up credit, `CreditGranter`, auth events, webhook secret, `subscribe-events`, replay, backfill, refills, manual credit | `10_sop_system_credits_grants_auth_events.md` |
-| record usage, validate-access, reserve/commit/refund/settle, balance, transactions, paid mode/outbox | `11_sop_system_metering_money_with_billing.md` |
-| tenant isolation, `org_id` from token, cross-customer capability, workspace-per-user, fail open/closed | `12_sop_system_multi_tenant_correctness.md` |
+| sign-up credit, `CreditGranter`, auth events, webhook secret, `subscribe-events`, replay, backfill, refills, manual credit, a gift for people who join (`grant_on_member_joined`), gift on the workspace | `10_sop_system_credits_grants_auth_events.md` |
+| record usage, validate-access, reserve/commit/refund/settle, balance, transactions, paid mode/outbox, price list / price check, who may close a hold | `11_sop_system_metering_money_with_billing.md` |
+| tenant isolation, `org_id` from token, cross-customer capability, parent org on a child org's billing, workspace-per-user, fail open/closed | `12_sop_system_multi_tenant_correctness.md` |
 | alerts, dashboards, drift, reconcile, `doctor`, emergency brake | `13_sop_system_observability_alerts_reconciliation.md` |
 | change a limit/resource/tier/price, keyspace v2, turn on paid mode | `14_sop_system_changing_things_safely.md` |
 | rotate or revoke a billing/payment key, leave a provider, customer leaves, forget a user | `15_sop_system_keys_and_offboarding.md` |
-| library upgrade, changelog, Python ↔ Go, billing/payment API changes | `16_sop_system_migrations_and_upgrades.md` |
+| library upgrade, changelog, migration kit / `migrate-check.sh`, the v0.3.0 default change, Python ↔ Go, billing/payment API changes | `16_sop_system_migrations_and_upgrades.md` |
 | any error message from the library, `quotactl`, billing or payment | `17_sop_system_troubleshooting.md` |
 | "is this safe", secrets, prod, defaults, idempotency, card data | `18_sop_system_security_and_money_rules.md` |
 | install authsetup, environments, `authsetup` errors, rotate via `disconnect`/`connect` | Ally: `../authmesh/03_…`, `11_…`, `14_…`, `16_…` |

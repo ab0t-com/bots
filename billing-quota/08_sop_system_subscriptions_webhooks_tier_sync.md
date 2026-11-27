@@ -10,7 +10,8 @@ Stripe ──Stripe-Signature──▶ payment POST /webhooks/stripe
    customer.subscription.created/updated/deleted ─▶ payment resolves price → tier ─▶ billing PUT /billing/{org}/tier
    invoice.paid / invoice.payment_succeeded       ─▶ payment applies the plan's credit grant into billing (subscription_credit)
    checkout.session.completed (mode=payment)      ─▶ payment credits billing balance (top-up)
-   subscription deleted / unpaid / expired        ─▶ tier set to "free"
+   subscription deleted / expired                 ─▶ tier set to "free"
+   subscription unpaid (Stripe's retries ended)  ─▶ "free" once billing's unpaid rule is on (step 6)
 your quota library ─▶ reads the tier (JWT claim, or billing GET /billing/{org}/tier) ─▶ new limits
 ```
 
@@ -41,6 +42,8 @@ If your tier provider is `jwt`, the claim must be refreshed on the user's next t
 **5. Let customers cancel or change plan in the portal** (SOP 07 step 5). If you must do it server-side: `DELETE /subscriptions/<org>/<subscription_id>` (default `at_period_end=true`; returns `Subscription will be canceled at the end of the current billing period`), `PUT /subscriptions/<org>/<subscription_id>` with a new `price_id`, pause/resume endpoints. All need `payment.write`.
 
 **6. Downgrades and credit.** When a `subscription_with_credits` tier is left and the old tier has `reset_on_downgrade: true`, billing's subscription credit for that tier is reset (`POST /billing/{org}/reset-subscription-credit` with `expected_source_tier`); a mismatch is refused on purpose (`409 Reset rejected: source tier mismatch`) so an enterprise org with several subscriptions keeps its credit. `sort_order` decides what counts as a downgrade: the new tier must be strictly lower.
+
+**An unpaid renewal.** When Stripe's own retries for a renewal end, payment asks billing to move the org to `free` with the reason `subscription_unpaid`. Billing first only logs that: it answers `409 TIER_DOWNGRADE_REFUSED` and the customer keeps the paid tier, unpaid. When the platform team switches the rule on, the org moves to Free and the unspent plan credit of the unpaid period is forfeited (one `subscription_credit_reset` ledger row of that amount); the customer's own cash and promotional credit do not move, and a repeated update changes nothing. Send the customer the downgrade notice you already send on a cancellation (the tier change reaches you like any other).
 
 ## What you'll see
 

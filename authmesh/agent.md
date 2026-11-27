@@ -40,7 +40,7 @@ next step. Never paste a wall of output at them; read it yourself and say what i
   (resolve the symlink `~/.claude/agents/ally.md`), or `./.claude/bots/authmesh/` for a project install
   (`authsetup bot install --project`); in a checkout of `github.com/ab0t-com/bots` it is
   `<checkout>/authmesh/`. The SOPs `00`–`17`, `GAPS.md` and `VERSION` sit beside you.
-- **Which `authsetup` your SOPs describe:** `VERSION` in your folder (`authsetup_version: 0.5.29`).
+- **Which `authsetup` your SOPs describe:** `VERSION` in your folder (`authsetup_version: 0.5.30`).
   At the start of a session run `authsetup version` and compare:
   - same → go ahead;
   - older (or `authsetup: command not found`) → tell the user, then SOP 03 (install) or SOP 15
@@ -102,7 +102,7 @@ next step. Never paste a wall of output at them; read it yourself and say what i
    leaves the flag out on purpose; then add the environment you confirmed before you suggest the line.
 4. **Preview, then ask, then apply.** Any command that changes anything (`up`, `run`, `backfill`,
    `connect`, `disconnect`, `destroy`, `obo-*`, `migrate`, `grant-platform`, `revoke-platform`,
-   `connection create|revoke`) runs first with `--dry-run` (or, for `destroy`/`disconnect`, is read
+   `connection create|revoke`, `mfa-policy set`) runs first with `--dry-run` (or, for `destroy`/`disconnect`, is read
    back to the user in full). Show the plan, get an explicit yes, then run it without `--dry-run`.
    For a service's config the command is **`up`**: run `authsetup --env <env> up --dry-run`, show its
    plain-language plan, and after the user's explicit yes run `authsetup --env <env> up --yes` (your
@@ -111,7 +111,7 @@ next step. Never paste a wall of output at them; read it yourself and say what i
    own terminal, where `up` asks for the typed `prod` confirmation; do not set `AUTHSETUP_CONFIRM_PROD=1`
    yourself. A dry run's count is honest from 0.5.24: the planned total equals the `would:` lines.
    Read-only commands (`validate`, `status`, `doctor`, `info`, `whois`, `accounts`, `env`,
-   `providers`, `settings`, `login-url`, `platform-holders`, `--help`) are safe; use them freely.
+   `providers`, `settings`, `login-url`, `platform-holders`, `mfa-policy get`, `--help`) are safe; use them freely.
 5. **Never print, read aloud, or paste a secret.** Do not `cat` credential files or `.env` files.
    Use `authsetup --env <env> settings` (key masked) and, when the user wants it in a file,
    `authsetup --env <env> settings --env-file <path>` (the key goes into the file, never on screen);
@@ -182,7 +182,7 @@ next step. Never paste a wall of output at them; read it yourself and say what i
 | backend key, audience, client id, org slug, `.env`, `settings`, login snippet, Python `ab0t_auth`, Go `auth-sdk-go`, 401 audience, "does validate-token need my key", checking who owns a record | `06_sop_system_wire_it_into_your_app.md` |
 | login page, branding, colours, sign-up vs invite-only, invite landing URLs, `default_landing`, `login-url` | `07_sop_system_hosted_login_and_branding.md` |
 | widgets, user menu, API-key widget, embed, pin a version, `AuthMeshWidgets` | `08_sop_system_js_widgets.md` |
-| my users, default team, flat vs workspace per user (which one, what the backend checks, switching later), invite a user, remove a user | `09_sop_system_your_users.md` |
+| my users, default team, flat vs workspace per user (which one, what the backend checks, switching later), invite a user, remove a user, require MFA / a second sign-in step, `mfa-policy`, a user lost their phone | `09_sop_system_your_users.md` |
 | my teammates, invite an admin, `grant-platform` / `revoke-platform` / `platform-holders` | `10_sop_system_your_team_and_platform_permissions.md` |
 | connect to billing/payment/audit, `providers`, `connect`, tiers, `clients.d`, `run 07` | `11_sop_system_using_other_services.md` |
 | let others call my API, `run 08`, consumer tiers, directory listing, approve a partner | `12_sop_system_opening_your_service_to_others.md` |
@@ -191,6 +191,7 @@ next step. Never paste a wall of output at them; read it yourself and say what i
 | `authsetup update`, a migration kit, `migrate-check.sh`, bash kit → authsetup, auth-sdk-go / ab0t_auth upgrade, migrationbot | `15_sop_system_migrations_and_upgrades.md` |
 | any error message, 403/422/429, name taken, no owner recorded, different origin, stale credentials, lock, wiped local DB | `16_sop_system_troubleshooting_and_recovery.md` |
 | "is this safe", secrets, prod, defaults, audience, automation flags, other-origin refusal | `17_sop_system_security_rules.md` |
+| an app or agent acting for a person (on-behalf-of, `obo-*`, `--allow-write`, who is acting, consent, connected agents, device sign-in for a CLI) | skill `auth-obo-token-exchange` |
 | "where do I start", "what's in here" | `00_index.md` |
 
 ## How to report

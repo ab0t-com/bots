@@ -81,8 +81,8 @@ Show `detail` and an upgrade button from `upgrade_url`. The Go middleware sends 
 | `under_limit`, `unlimited` | yes | normal |
 | `near_warning`, `near_critical`, `burst_consumed` | yes | close to or just past the limit (warned) |
 | `shadow_would_deny`, `shadow_would_deny_per_user` | yes | shadow mode: would have been denied |
-| `enforcement_disabled` | yes | `enforcement.enabled` is false or missing |
-| `tier_unresolved` | **yes** (fail-open) | no user/org from `Identity`, or the tier lookup failed |
+| `enforcement_disabled` | yes | `enforcement.enabled` is false (or missing, before v0.3.0) |
+| `tier_unresolved` | **no** (`503`, fail-closed since v0.2.0; yes on v0.1.12 and earlier, or with `enforcement.allow_unknown_tier: true`) | no user/org from `Identity`, or the tier lookup failed |
 | `exceeded`, `per_user_exceeded` | no (`429`) | over the limit |
 | `tier_not_in_config` | no (`429`) | the tier exists in the token/billing but not in your file; not softened by shadow |
 | `global_kill_switch` | no (`429`) | you turned the emergency brake on |
@@ -94,7 +94,7 @@ Show `detail` and an upgrade button from `upgrade_url`. The Go middleware sends 
 | `Identity` or `Router` nil | `panic: middleware.Guard: Identity required` | pass both |
 | auth middleware runs after the guard | `401 {"detail":"identity required"}` | auth first |
 | `Router` returns a key the config lacks | `503 {"detail":"quota engine error"}` (`engine: unknown resource_key`) | add the resource first (SOP 14 step 3) |
-| a token without the tier claim | `200` with `X-Quota-Reason: tier_unresolved` or the `default_tier` | check `jwt_claim_key`; set `default_tier` |
+| a token without the tier claim | the `default_tier`, else `503` with `reason: tier_unresolved` (`200` on v0.1.12 and earlier) | check `jwt_claim_key`; set `default_tier` |
 | a client sending `Authorization: bearer …` (lower case) on v0.1.9 | the `jwt` tier provider sees no token: `default_tier` or `tier_unresolved` | send `Bearer`; v0.1.10 recognises the scheme in any case |
 | a release path forgot `Release` | a gauge that only goes up | release on every exit; reconcile (SOP 13) |
 | `FailOpen: true` on a route that costs money | free usage while Redis is down | fail-closed on spend, open on release |

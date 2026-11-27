@@ -2,7 +2,7 @@
 
 **Who this is for.** A team putting its own product on the ab0t auth mesh with one tool, `authsetup`: sign-in for your customers, permissions, a branded login page, keys for your backend, and connections to other services such as billing and payment. No auth internals required. The running example throughout is **Acme** and their service **`invoicer`**.
 
-**Checked against `authsetup` 0.5.29** (the `VERSION` file). Run `authsetup version`; if yours is older, SOP 15 step A updates it first.
+**Checked against `authsetup` 0.5.30** (the `VERSION` file). Run `authsetup version`; if yours is older, SOP 15 step A updates it first.
 
 **How to use it.** Read 01 and 02 once (ten minutes). Then follow 03 → 06 in order on day one. Everything after that is a job you come back for. Each SOP has the same shape: what it is for, what to have ready, numbered steps with exact commands, what you will see, what to do when it goes wrong, what is **Coming** (approved but not built yet, with today's workaround), and where to go next.
 
@@ -22,7 +22,7 @@
 | 06 | [Wire it into your app](06_sop_system_wire_it_into_your_app.md) | `authsetup settings --env-file .env` and `authsetup snippet login`: service key + audience in the backend (Python `ab0t_auth`, Go `auth-sdk-go`); client id + org slug in the frontend. |
 | 07 | [Login page and branding](07_sop_system_hosted_login_and_branding.md) | `hosted-login.json`: colours, wording, sign-up vs invitation-only, where invites land. |
 | 08 | [Drop-in JavaScript widgets](08_sop_system_js_widgets.md) | Find, embed, pin a version: user menu, API keys, invites, teams, inline login. |
-| 09 | [Your users](09_sop_system_your_users.md) | Shared space or workspace per user; the default team; invites; removing someone. |
+| 09 | [Your users](09_sop_system_your_users.md) | Shared space or workspace per user; the default team; invites; removing someone; a second sign-in step (MFA). |
 | 10 | [Your team and platform permissions](10_sop_system_your_team_and_platform_permissions.md) | Bringing colleagues in; ordinary vs `platform` grants; `grant-platform`, `revoke-platform`, `platform-holders`. |
 | 11 | [Using other services](11_sop_system_using_other_services.md) | `providers` → `connect billing --as invoicer` → wire two env vars; billing/payment; the in-house `clients.d` + `run 07`. |
 | 12 | [Opening your service to others](12_sop_system_opening_your_service_to_others.md) | `run 08`: tiers, the consumers org, the directory listing; moving a partner up a tier. |

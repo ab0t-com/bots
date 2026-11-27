@@ -42,7 +42,7 @@ GET https://billing.service.ab0t.com/billing/<customer org id>/tier/history
 - `429 reason: tier_not_in_config`: billing or the JWT says a tier (`"starter"`) that your `tiers[]` does not list. Add it or fix the map. Shadow mode does not soften this.
 - `mesh provider: no Lookup wired (call SetLookup at startup)`: you chose `mesh` and set no `default_tier`; wire a lookup or switch to `jwt`.
 - `PUT /tier` → `403`: your key lacks `billing.write.tier` or the cross-customer capability, or you called it as the customer's own org.
-- Downgrade did not reset credit: the old tier's `reset_on_downgrade` is `false` (Go default), or the new tier's `sort_order` is not strictly lower, or billing's `subscription_credit_source_tier` differs from the old tier (`409 Reset rejected: source tier mismatch`, kept on purpose).
+- Downgrade did not reset credit: the old tier's `reset_on_downgrade` is `false` (or omitted, on Go before v0.3.0), or the new tier's `sort_order` is not strictly lower, or billing's `subscription_credit_source_tier` differs from the old tier (`409 Reset rejected: source tier mismatch`, kept on purpose).
 
 ## Coming
 
