@@ -31,9 +31,9 @@ Ally; whichever bot you install last provides them.
 Also install Ally (`../authmesh/install.sh`), since Penny hands all `authsetup` work to her, and the
 library you use:
 ```sh
-go install github.com/ab0t-com/ab0t-quota-go/cmd/quotactl@v0.3.0                      # Go: the quotactl CLI
-go get github.com/ab0t-com/ab0t-quota-go@v0.3.0                                        # Go: the library, in your module
-pip install "ab0t-quota[all] @ git+https://github.com/ab0t-com/ab0t-quota.git@v0.7.1"   # Python
+go install github.com/ab0t-com/ab0t-quota-go/cmd/quotactl@v0.3.1                      # Go: the quotactl CLI
+go get github.com/ab0t-com/ab0t-quota-go@v0.3.1                                        # Go: the library, in your module
+pip install "ab0t-quota[all] @ git+https://github.com/ab0t-com/ab0t-quota.git@v0.7.2"   # Python
 ```
 v0.1.9 still works; where it needs a workaround, the SOPs say "on v0.1.9: …".
 Then start a new Claude Code session and say `@agent-penny`, or "add a free and pro tier to my

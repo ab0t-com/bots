@@ -8,8 +8,8 @@
 
 **1. Install, pinned.** The library is pre-1.0; the version lives in the git tag and breaking changes have shipped as patches, so pin and read the changelog on every bump (SOP 16).
 ```sh
-go get github.com/ab0t-com/ab0t-quota-go@v0.3.0
-go install github.com/ab0t-com/ab0t-quota-go/cmd/quotactl@v0.3.0     # the companion CLI; `quotactl --version` prints v0.3.0
+go get github.com/ab0t-com/ab0t-quota-go@v0.3.1
+go install github.com/ab0t-com/ab0t-quota-go/cmd/quotactl@v0.3.1     # the companion CLI; `quotactl --version` prints v0.3.0
 ```
 v0.1.9 still works with the workarounds marked "on v0.1.9" in these SOPs (its `quotactl --version` prints `dev`). Upgrading an existing service: read the library's `migrations/vFROM-to-vTO/MIGRATION.md` for each step and run its read-only checker (SOP 16). v0.1.12 → v0.2.0 is a BREAKING minor: an unresolved tier is now refused (`503`, `reason: tier_unresolved`) instead of admitted with no limit. v0.2.0 → v0.3.0 changes one default: a config file that omits `enforcement.enabled` now runs **enforced** (it allowed everything before); write the key either way (SOP 16).
 
@@ -89,7 +89,7 @@ curl -sI https://invoicer.dev.acme.example/healthz | grep -ci x-quota          #
 ## Steps (Python, FastAPI)
 
 ```
-pip install "ab0t-quota[all] @ git+https://github.com/ab0t-com/ab0t-quota.git@v0.7.1"
+pip install "ab0t-quota[all] @ git+https://github.com/ab0t-com/ab0t-quota.git@v0.7.2"
 ```
 ```python
 from ab0t_quota import setup_quota

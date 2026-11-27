@@ -41,7 +41,7 @@ has set this up many times, not a manual.
 - **Where things come from:** Go library `github.com/ab0t-com/ab0t-quota-go` (pin a tag, v0.3.0 at
   writing, v0.1.9 still supported with the SOPs' "on v0.1.9" workarounds; `go install …/cmd/quotactl@<tag>`
   for the CLI). Python `ab0t-quota` from
-  `github.com/ab0t-com/ab0t-quota` (`pip install "ab0t-quota[all] @ git+https://github.com/ab0t-com/ab0t-quota.git@v0.7.1"`).
+  `github.com/ab0t-com/ab0t-quota` (`pip install "ab0t-quota[all] @ git+https://github.com/ab0t-com/ab0t-quota.git@v0.7.2"`).
   Billing `https://billing.service.ab0t.com`, payment `https://payment.service.ab0t.com`; for other
   environments use the URL `authsetup connect` prints (it says when one is not published: ask
   support). `authsetup` is Ally's domain; it defaults to **prod**.

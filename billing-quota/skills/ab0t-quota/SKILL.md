@@ -40,9 +40,9 @@ customer pays → payment (Stripe) → billing: balance + tier → the guard see
 2. Write `quota-config.json` with `enforcement: {enabled: true, shadow_mode: true}` (SOP 04).
 3. Add the library (versions are git tags; pin them):
    ```sh
-   go get github.com/ab0t-com/ab0t-quota-go@v0.3.0
-   go install github.com/ab0t-com/ab0t-quota-go/cmd/quotactl@v0.3.0
-   pip install "ab0t-quota[all] @ git+https://github.com/ab0t-com/ab0t-quota.git@v0.7.1"   # Python instead
+   go get github.com/ab0t-com/ab0t-quota-go@v0.3.1
+   go install github.com/ab0t-com/ab0t-quota-go/cmd/quotactl@v0.3.1
+   pip install "ab0t-quota[all] @ git+https://github.com/ab0t-com/ab0t-quota.git@v0.7.2"   # Python instead
    ```
    v0.1.9 still works; the SOPs mark its workarounds "on v0.1.9".
 4. Wire `quota.Setup`, `q.Middleware`, `q.Spend` (SOP 05, compiled code there).

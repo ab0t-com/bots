@@ -33,7 +33,7 @@ one-off jobs around auth events (subscribe, replay, backfill).
 ## Do this (the default path)
 
 ```sh
-go install github.com/ab0t-com/ab0t-quota-go/cmd/quotactl@v0.3.0    # or an older tag; use the tag your service pins
+go install github.com/ab0t-com/ab0t-quota-go/cmd/quotactl@v0.3.1    # or an older tag; use the tag your service pins
 ```
 Or download a prebuilt binary and check it:
 ```sh
