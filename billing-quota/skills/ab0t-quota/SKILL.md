@@ -24,8 +24,8 @@ the money, so you never write a ledger or touch Stripe.
 ```
 customer → your API → quota guard: allow? (X-Quota-* headers)  → your handler → q.Spend
                           │ deny → 429 + upgrade_url                               │
-                          └─ tier from the JWT claim / a static map / billing       └─ counters in your Redis
-customer pays → payment (Stripe) → billing: balance + tier → the guard sees the new tier
+                          └─ tier from billing (mesh; Go from v0.3.2)             └─ counters in your Redis
+customer pays → payment (Stripe) → billing: tier + a credit (SOP 08 step 6) → the guard sees the new tier
 ```
 
 | piece | holds | you touch it with |
@@ -40,11 +40,13 @@ customer pays → payment (Stripe) → billing: balance + tier → the guard see
 2. Write `quota-config.json` with `enforcement: {enabled: true, shadow_mode: true}` (SOP 04).
 3. Add the library (versions are git tags; pin them):
    ```sh
-   go get github.com/ab0t-com/ab0t-quota-go@v0.3.1
-   go install github.com/ab0t-com/ab0t-quota-go/cmd/quotactl@v0.3.1
-   pip install "ab0t-quota[all] @ git+https://github.com/ab0t-com/ab0t-quota.git@v0.7.2"   # Python instead
+   go get github.com/ab0t-com/ab0t-quota-go@v0.3.2
+   go install github.com/ab0t-com/ab0t-quota-go/cmd/quotactl@v0.3.2
+   pip install "ab0t-quota[all] @ git+https://github.com/ab0t-com/ab0t-quota.git@v0.7.3"   # Python instead
    ```
-   v0.1.9 still works; the SOPs mark its workarounds "on v0.1.9".
+   v0.1.9 still works; the SOPs mark its workarounds "on v0.1.9". Before Python 0.7.3 / Go v0.3.2 the
+   sign-up gift never arrived (Python: `setup_quota` never registered it; Go: it listened to events auth
+   never delivers): upgrade (SOP 10, 16).
 4. Wire `quota.Setup`, `q.Middleware`, `q.Spend` (SOP 05, compiled code there).
 5. Run a shadow day, then enforce (SOP 06). Plans and checkout: SOP 07. Sign-up credit: SOP 10.
 
@@ -71,6 +73,7 @@ customer pays → payment (Stripe) → billing: balance + tier → the guard see
 
 ```sh
 quotactl capabilities --config ./quota-config.json | jq '{Enforcement, ShadowMode, Billing, Payment, CreditGrant, WhyOff}'
+quotactl doctor --money --config ./quota-config.json        # or: python -m ab0t_quota doctor --money (SOP 19)
 curl -sI -H "Authorization: Bearer $USER_TOKEN" https://<your dev host>/api/<a guarded route> | grep -i x-quota
 ```
 `capabilities` connects to your Redis (and creates declared DynamoDB tables), so run it on dev

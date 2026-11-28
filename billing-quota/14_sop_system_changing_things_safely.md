@@ -28,7 +28,7 @@ There is no offline validator yet (SOP 04 Coming); the library's start-up is the
 
 **7. Change a price or add a plan.** In payment (SOP 07): add a new price, keep the old active until existing subscribers roll over; a changed `amount` on a live price is a new price in Stripe anyway. Then update the price → tier map with the platform team (SOP 08 step 2) **before** the first customer buys it, or their tier stays unchanged.
 
-**8. Change a credit grant.** Amount changes take effect at the next trigger. Changing `dedup` or `destination` changes the dedup key or the bucket: customers already granted under the old key may be granted again. Do it deliberately at a period boundary.
+**8. Change a credit grant.** Amount changes take effect at the next trigger. Changing `dedup` or `destination` changes the dedup key or the bucket. For the **sign-up gift**, from Python 0.7.2 / Go v0.3.1 the libraries keep it once per person per company whatever the rule, with a durable ledger (Redis or DynamoDB), so a changed rule does not gift existing customers again; on earlier releases, or with an in-memory ledger, customers already granted under the old key may be granted again. Do it deliberately at a period boundary either way.
 
 **9. Change tier thresholds or `upgrade_url`.** Free; deploy.
 
@@ -48,7 +48,7 @@ A clean deploy logs the capability line with the new values. After lowering a li
 - Customers blocked after a limit change: shadow was skipped; set `shadow_mode: true`, deploy (the rehearsed rollback), then do step 2 properly.
 - Everyone's counters reset to zero: a resource key or `service_name`/keyspace change (steps 5, 10). Nothing is lost in billing; only the quota window restarted.
 - `quota.Setup: storage.redis_key_prefix="…" is not permitted …`: remove the prefix.
-- Grants fired twice after a config change: the dedup key changed (step 8). Stop, reconcile the affected orgs' credit with the platform team, then redeploy with a stable policy.
+- Grants fired twice after a config change: the dedup key changed (step 8) on a release before Python 0.7.2 / Go v0.3.1, or the ledger is in memory. Stop, reconcile the affected orgs' credit with the platform team, then redeploy with a stable policy.
 
 ## Coming
 

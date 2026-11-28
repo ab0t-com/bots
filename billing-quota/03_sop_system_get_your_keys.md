@@ -26,17 +26,16 @@ authsetup --env dev connect billing --as invoicer --dry-run
 authsetup --env dev connect billing --as invoicer
 authsetup --env dev connect payment --as invoicer
 ```
-Use the same `--as` for both so they sit under one identity. Each prints the two env vars it expects you to set and the file holding the key (`~/.authmesh/invoicer/billing-consumer.dev.json`, `payment-consumer.dev.json`, field `.api_key.key`). The key value is never printed.
+Use the same `--as` for both so they sit under one identity. If your `quota-config.json` declares prices (`pricing.products`), connect billing with `--catalog-service <your service_name>` as well (authsetup 0.5.31; on an existing connection it reuses the key and only adds the claim): it asks billing to accept your price list from this account and prints the request to send ab0t support (SOP 11 step 7). Each prints the two env vars it expects you to set and the file holding the key (`~/.authmesh/invoicer/billing-consumer.dev.json`, `payment-consumer.dev.json`, field `.api_key.key`). The key value is never printed.
 
-**3. Wire the keys the way the quota library reads them.**
-`connect` prints `BILLING_SERVICE_URL` / `BILLING_SERVICE_API_KEY`. The Go library reads **different names**:
+**3. Wire the keys the way the quota library reads them.** These are the names `connect` prints, and both libraries (Go from v0.2.0, Python from 0.7.0) read them first:
 ```
-AB0T_QUOTA_BILLING_URL=https://billing.service.ab0t.com         # use the BILLING_SERVICE_URL that `connect` printed for your environment
-AB0T_QUOTA_BILLING_TOKEN=<read .api_key.key from ~/.authmesh/invoicer/billing-consumer.dev.json>
-AB0T_QUOTA_PAYMENT_URL=https://payment.service.ab0t.com
-AB0T_QUOTA_PAYMENT_TOKEN=<read .api_key.key from ~/.authmesh/invoicer/payment-consumer.dev.json>
+BILLING_SERVICE_URL=https://billing.service.ab0t.com
+BILLING_SERVICE_API_KEY=<read .api_key.key from ~/.authmesh/invoicer/billing-consumer.dev.json>
+PAYMENT_SERVICE_URL=https://payment.service.ab0t.com
+PAYMENT_SERVICE_API_KEY=<read .api_key.key from ~/.authmesh/invoicer/payment-consumer.dev.json>
 ```
-`AB0T_QUOTA_SERVICE_TOKEN` is a shared fallback used when a provider-specific token is unset; billing's key is not valid at payment and vice versa, so prefer the two specific names. A token beginning `ab0t_sk_` is sent as `X-API-Key`; anything else as a bearer. The Python library reads `AB0T_MESH_API_KEY` and `AB0T_CONSUMER_ORG_ID` instead (SOP 05).
+Python: the two URLs default to these production addresses, so set only the two keys. Go: set all four (it has no default URL; with none, billing is off). Off production `connect` leaves the URL empty on purpose (`# BILLING_SERVICE_URL: not published for this environment — ask the provider for its URL`): ask the provider for its non-production address. (authsetup 0.5.30 also printed a line saying the Go library "reads instead" `AB0T_QUOTA_BILLING_URL`; 0.5.31 no longer does, and that is the old name.) Older names still work but log one deprecation warning: Go `AB0T_QUOTA_BILLING_URL/_TOKEN`, `AB0T_QUOTA_PAYMENT_URL/_TOKEN`; Python `AB0T_MESH_BILLING_*`, `AB0T_MESH_PAYMENT_*`. The shared last fallbacks (`AB0T_QUOTA_SERVICE_TOKEN` in Go, `AB0T_MESH_API_KEY` in Python) are used only when the specific key is unset; billing's key is not valid at payment and vice versa, so set both specific keys. In Go, a token beginning `ab0t_sk_` is sent as `X-API-Key`; anything else as a bearer. The Python library's checkout, portal and Stripe routes also need `AB0T_CONSUMER_ORG_ID` (SOP 05).
 
 **4. Prove each key.**
 ```sh
@@ -44,7 +43,7 @@ authsetup --env dev status --verify
 ```
 Both rows turn `● LIVE` when the provider accepts the key. (`/health` on billing and payment is public: a `200` there says the service is up, not that your key works.) A real read, as your own org: `GET /billing/<your org id>/balance` with `X-API-Key` returns `balance`, `credit_balance`, `subscription_credit`, `reserved_balance`, `available_balance`; the same call without the header is a `401`.
 
-**5. Ask for the gateway tier.** Tell the provider (platform team, `platform-team@ab0t.com`) your consumer account email (printed by `connect`) and what you do: *"invoicer records usage and starts checkouts for its customers' orgs"*. Name the writes you need: `billing.write.usage` (metering), `billing.write.reservations` + `billing.write.transactions` (reserve/commit), `billing.write.refunds` (release), `payment.write` (checkout, subscriptions, setup intents). Do not ask for `billing.admin` or `payment.admin` unless you administer plans yourself. Once they upgrade your account, re-run `connect` (it adopts the account and re-mints if the tier changed), or they hand you the key.
+**5. Ask for the gateway tier.** Tell the provider (platform team, `platform-team@ab0t.com`) your consumer account email (printed by `connect`) and what you do: *"invoicer records usage and starts checkouts for its customers' orgs"*. Name the writes you need: `billing.write.usage` (metering), `billing.write.reservations` + `billing.write.transactions` (reserve/commit), `billing.write.refunds` (release), `payment.write` (checkout, subscriptions, setup intents). Do not ask for `billing.admin` or `payment.admin` unless you administer plans yourself. If your `quota-config.json` will declare prices (`pricing.products`), send ab0t support the price-list request block `connect --catalog-service` printed (`authsetup --env <env> status` prints it again; SOP 11 step 7). Once they upgrade your account, re-run `connect` (it adopts the account and re-mints if the tier changed), or they hand you the key.
 
 ## What you'll see
 
@@ -63,7 +62,7 @@ Both rows turn `● LIVE` when the provider accepts the key. (`/health` on billi
 - **A metering tier you can join without asking** (writes scoped to your customers' orgs), approved into your sub-org by the provider's own admin under the scope model, instead of today's read-only default plus a manual upgrade. *Today:* step 5.
 - **The "Standard Consumers" tier actually carrying writes**, or being renamed. *Today:* it is reads only.
 - **Tier names free of legacy cross-customer wording.** *Today:* "Cross-Tenant (invite)".
-- **`connect` printing the quota library's env names** (`AB0T_QUOTA_*`). *Today:* translate per step 3.
+- **Publishing your price list without a support step.** Billing must bind your service name to your service account before it accepts your price list (SOP 11 step 7). *Today:* `connect billing --catalog-service <name>` prints the request; ab0t support binds it.
 
 ## Next
 

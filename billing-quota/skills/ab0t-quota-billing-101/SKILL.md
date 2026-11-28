@@ -29,20 +29,23 @@ tier → limits → counters in your Redis    org balance: 3 buckets, reservatio
 **What does the customer pay for?** *Subscription* (a monthly fee for access), *consumption* (pay
 per use) or *hybrid* (a fee that includes a monthly allowance, usage beyond it charged). In
 `quota-config.json` that is a tier's `billing_model`: `subscription_unlock_only`,
-`consumption_only`, `subscription_with_credits` (the hybrid), plus `free_tier` and `enterprise`
-(`metered_billing` and `one_time_purchase` exist but are experimental). SOP 04.
+`consumption_only`, `subscription_with_credits` (the hybrid). For a free or enterprise tier write
+`capacity_only` (limits only) or leave `billing_model` out, which means the same. Python 0.7.3 and Go
+v0.3.2 share one name set; the old Go names `free_tier` / `enterprise` still load in both, with a
+warning naming `capacity_only` (Python 0.7.2 refused them). SOP 04 step 3. A hybrid's monthly allowance is declared in the config, but who applies it depends on your
+environment (SOP 08 step 6).
 
 **Tier.** The plan a customer org is on (`free`, `pro`, …). It picks the limits. Billing stores it;
-payment sets it when a subscription changes; your library reads it from a JWT claim, a static map or
-billing. SOPs 08, 09.
+payment sets it when a subscription changes; your library reads it from billing (`mesh`; tokens
+issued by ab0t carry no tier claim; Go reads billing from v0.3.2, SOP 09 step 2). SOPs 08, 09.
 
 **The three balances.** Billing keeps each org's money in three buckets plus what is reserved:
 
 | bucket | comes from | spent |
 |---|---|---|
-| `subscription_credit` | the allowance a paid invoice brings each period | first |
+| `subscription_credit` | a plan's monthly allowance, where the Python library's Stripe route applies it (SOP 08 step 6) | first |
 | `credit_balance` | sign-up gifts, promotions, goodwill | second |
-| `balance` | top-ups the customer paid for | last |
+| `balance` | top-ups the customer paid for (and, with payment's default, the amount paid on each subscription invoice) | last |
 
 `available_balance = balance + credit_balance + subscription_credit − reserved_balance` is the only
 "can spend" number. Example: $10 allowance and $20 of top-up, spend $5 → allowance $5, top-up $20.
@@ -78,7 +81,7 @@ SOP 07, credits SOP 10, money SOP 11. The SOP list: [`../../00_index.md`](../../
 ## What your customers notice
 
 Limits as `429` with an upgrade link; prepaid money running out as a `402` with the top-up amount;
-their allowance refilling when the invoice is paid; their own balance only, never another
+a credit after each paid invoice (what kind depends on your environment, SOP 08 step 6); their own balance only, never another
 customer's.
 
 ## Common mistakes

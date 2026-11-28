@@ -22,7 +22,7 @@ of guessing.
 ## The picture
 
 ```
-1 what the library thinks   quotactl capabilities · doctor          (WhyOff, BillingStatus, Resolved)
+1 what the library thinks   quotactl capabilities · doctor [--money] (WhyOff, BillingStatus, Resolved)
 2 what one request got      X-Quota-Tier / -Reason / -Used / -Limit  (+ your OnDecision log line)
 3 what billing/payment say  GET /billing/<org>/tier · /balance · GET /subscriptions/<org>
 4 repair from the truth     q.Engine.ReconcileOrg(ctx, org, "")    (never redis-cli SET)
@@ -35,7 +35,10 @@ of guessing.
 |---|---|---|
 | customer gets `429` but should not | their `X-Quota-Tier`, `X-Quota-Used`, `X-Quota-Limit`, `X-Quota-Reason` | wrong tier (step 3), a drifted gauge (`ReconcileOrg`), or a limit too low (SOP 14) |
 | usage number looks wrong | `ReconcileOrg` report (`before`/`after`/`status`) | a release path forgot `q.Release`; wire `ObservedUsageProvider` so it self-heals (SOP 13) |
-| paid but still on free | `GET /billing/<org>/tier`, then `GET /subscriptions/<org>` | price not mapped to a tier, token not refreshed, or cache (SOP 08 chain) |
+| paid but still on free | `GET /billing/<org>/tier`, then `GET /subscriptions/<org>` | price not mapped to a tier; your tier source not reading billing (`jwt` on ab0t tokens, Go v0.3.1 `mesh` (no lookup: upgrade to v0.3.2), Go `mesh` without `BILLING_SERVICE_URL` / `BILLING_SERVICE_API_KEY`, key without the cross-customer capability); or cache (SOP 08 chain, SOP 09 step 2). `doctor --money --live --org <org> --expect-tier <tier>` checks it |
+| plan credit missing, `balance` up by the amount paid | `GET /billing/<org>/balance` | payment's default for subscription invoices; plan credit only via the Python Stripe route set up with support (SOP 08 step 6) |
+| no sign-up gift ever, no ledger row | your library version; the subscription's `event_types` (`doctor --money --live`, check M3); `CreditGrant` / `credit_grant` capability | before Python 0.7.3 `setup_quota` never registered the gift, and before Go v0.3.2 the handler listened to events auth never delivers: upgrade; Go: re-subscribe once with `quotactl subscribe-events --config quota-config.json --rotate-secret`. Python 0.7.3 also needs paid mode, a billing key, `AB0T_CONSUMER_ORG_ID` and `AB0T_AUTH_WEBHOOK_SECRET` (SOP 10 steps 2–3) |
+| price list `refused(403: billing has not bound this service name to your account yet — …)` | `PriceList` / `price_list` capability | not your key: run `authsetup status` and send its price-list request (reference `PL-…`) to ab0t support; the library retries every 6 h (28 times at most), so it lands by itself once bound, or restart (SOP 11 step 7) |
 | credit not granted | receiver response and ledger outcome in your logs | `404` (v0.1.9: full-path mount without `StripPrefix`), `401` (secret), ledger `skipped` with `trigger is …, not signup` (v0.1.10: not a sign-up grant), granter path or permissions (SOP 10); after the fix re-send with `quotactl backfill` |
 | service will not start | the first error line | the SOP 17 start-up table (Redis not declared or unsafe, paid-mode chain, config); on v0.1.10 also read the `quota config: …` warnings |
 | `503 {"detail":"quota engine error"}` | your logs: `quota guard: engine error, fail-closed` | unknown `resource_key` from `Router`, or Redis down (SOP 05) |
@@ -58,7 +61,7 @@ again shortly" in your UI.
 |---|---|---|
 | `redis-cli SET` on a `quota:*` key | the next reconcile overwrites it and the drift signal is lost | `ReconcileOrg` |
 | guessing billing or payment state | you fix the wrong side | read `/tier`, `/balance`, `/subscriptions` with your key |
-| running `doctor`/`capabilities` first on production | they connect and may create declared tables | dev/staging first |
+| running `doctor`/`capabilities` first on production | they connect and may create declared tables (`doctor --money` without `--live` contacts nothing) | dev/staging first |
 | a new idempotency key to get past a `409` | possible double charge | retry with the same key (SOP 11) |
 
 ## Check it worked, and what to send support

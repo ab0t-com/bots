@@ -56,7 +56,7 @@ Then build steps 7–11 in order; SOP 02 walks all of it for Acme's `invoicer` i
 ## What your customers notice
 
 A free plan that is useful, a clear `429` with an upgrade link when they outgrow it, a Stripe
-checkout that works first time, their allowance refilling each month, and nobody blocked on day one
+checkout that works first time, the plan they paid for reflected in their limits, and nobody blocked on day one
 because you watched a shadow day first.
 
 ## Common mistakes
@@ -65,13 +65,17 @@ because you watched a shadow day first.
 |---|---|---|
 | writing JSON before deciding 1–6 | config churn and resets later | decide on paper |
 | keys last | the first write `403`s; checkout cannot start | step 7 first; the write tier needs the provider's approval (SOP 03 step 5) |
-| `tier_provider.type: "mesh"` | no tier from billing unless you write a lookup in code | `jwt` (or `static` in tests) |
+| `tier_provider.type: "mesh"` on Go v0.3.1, or with no billing URL and key | every customer on `default_tier`, paying or not | v0.3.2 with `BILLING_SERVICE_URL=https://billing.service.ab0t.com` and `BILLING_SERVICE_API_KEY` (SOP 09 step 2); not `jwt`: ab0t tokens carry no tier claim |
+| promising a monthly allowance on a Go service | payment's default credits the amount paid as cash; Go has no plan-credit path | describe the tier as limits only until support confirms a plan-credit path (SOP 08 step 6) |
+| sign-up gift on Go v0.3.1 or earlier | no gift ever: the default handler listens to events auth never delivers | v0.3.2 listens on `auth.user.registered`; upgrade and re-subscribe once (SOP 10 steps 2–3) |
+| launching without the money checks | silent money mistakes | the money safety checklist (SOP 19) |
 | enforcing on day one | real customers blocked by a wrong limit | a shadow day and the acceptance list |
 | renaming a tier or resource later | everyone's counters restart; grants become eligible again | pick names you will keep (SOP 14) |
 
 ## Check it worked
 
-The SOP 06 acceptance list is the definition of done. Questions about pricing a specific product:
+The SOP 06 acceptance list (with the money safety checklist, SOP 19, and `quotactl doctor --money
+--live` from v0.3.2) is the definition of done. Questions about pricing a specific product:
 `platform-team@ab0t.com`.
 
 SOPs: [01 the money model](../../01_sop_system_money_model_for_clients.md) ·

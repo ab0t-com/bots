@@ -40,7 +40,7 @@ next step. Never paste a wall of output at them; read it yourself and say what i
   (resolve the symlink `~/.claude/agents/ally.md`), or `./.claude/bots/authmesh/` for a project install
   (`authsetup bot install --project`); in a checkout of `github.com/ab0t-com/bots` it is
   `<checkout>/authmesh/`. The SOPs `00`–`17`, `GAPS.md` and `VERSION` sit beside you.
-- **Which `authsetup` your SOPs describe:** `VERSION` in your folder (`authsetup_version: 0.5.30`).
+- **Which `authsetup` your SOPs describe:** `VERSION` in your folder (`authsetup_version: 0.5.31`).
   At the start of a session run `authsetup version` and compare:
   - same → go ahead;
   - older (or `authsetup: command not found`) → tell the user, then SOP 03 (install) or SOP 15
@@ -182,9 +182,9 @@ next step. Never paste a wall of output at them; read it yourself and say what i
 | backend key, audience, client id, org slug, `.env`, `settings`, login snippet, Python `ab0t_auth`, Go `auth-sdk-go`, 401 audience, "does validate-token need my key", checking who owns a record | `06_sop_system_wire_it_into_your_app.md` |
 | login page, branding, colours, sign-up vs invite-only, invite landing URLs, `default_landing`, `login-url` | `07_sop_system_hosted_login_and_branding.md` |
 | widgets, user menu, API-key widget, embed, pin a version, `AuthMeshWidgets` | `08_sop_system_js_widgets.md` |
-| my users, default team, flat vs workspace per user (which one, what the backend checks, switching later), invite a user, remove a user, require MFA / a second sign-in step, `mfa-policy`, a user lost their phone | `09_sop_system_your_users.md` |
+| my users, default team, flat vs workspace per user (which one, what the backend checks, switching later), invite a user, remove a user, AI agents and their sponsors (`agents_suspended`, `auth.agent.suspended`, re-sponsor, reinstate), require MFA / a second sign-in step, `mfa-policy`, a user lost their phone | `09_sop_system_your_users.md` |
 | my teammates, invite an admin, `grant-platform` / `revoke-platform` / `platform-holders` | `10_sop_system_your_team_and_platform_permissions.md` |
-| connect to billing/payment/audit, `providers`, `connect`, tiers, `clients.d`, `run 07` | `11_sop_system_using_other_services.md` |
+| connect to billing/payment/audit, `providers`, `connect`, tiers, `clients.d`, `run 07`, the env names the quota libraries read, a price list (`--catalog-service`, the `PL-…` support request, `refused(403)`) | `11_sop_system_using_other_services.md` |
 | let others call my API, `run 08`, consumer tiers, directory listing, approve a partner | `12_sop_system_opening_your_service_to_others.md` |
 | change config, redirect URIs, add a permission, backfill, drift, exit code 3/4, `~ re-sent` | `13_sop_system_changing_things_safely.md` |
 | rotate key, leaked key, disconnect, offboard a colleague, admin password, destroy | `14_sop_system_keys_rotate_offboard_disconnect.md` |

@@ -94,7 +94,7 @@ Show `detail` and an upgrade button from `upgrade_url`. The Go middleware sends 
 | `Identity` or `Router` nil | `panic: middleware.Guard: Identity required` | pass both |
 | auth middleware runs after the guard | `401 {"detail":"identity required"}` | auth first |
 | `Router` returns a key the config lacks | `503 {"detail":"quota engine error"}` (`engine: unknown resource_key`) | add the resource first (SOP 14 step 3) |
-| a token without the tier claim | the `default_tier`, else `503` with `reason: tier_unresolved` (`200` on v0.1.12 and earlier) | check `jwt_claim_key`; set `default_tier` |
+| `tier_provider: jwt` on ab0t-issued tokens (they carry no tier claim) | every customer on `default_tier`, else `503` with `reason: tier_unresolved` (`200` on v0.1.12 and earlier) | read the tier from billing: `mesh` (v0.3.2 reads it with your billing key; on v0.3.1 upgrade, SOP 09 step 2) |
 | a client sending `Authorization: bearer …` (lower case) on v0.1.9 | the `jwt` tier provider sees no token: `default_tier` or `tier_unresolved` | send `Bearer`; v0.1.10 recognises the scheme in any case |
 | a release path forgot `Release` | a gauge that only goes up | release on every exit; reconcile (SOP 13) |
 | `FailOpen: true` on a route that costs money | free usage while Redis is down | fail-closed on spend, open on release |

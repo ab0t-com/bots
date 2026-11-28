@@ -19,7 +19,7 @@ description: >-
 
 # penny-billing-quota
 
-Nineteen short SOPs (00–18), one per job, for the people using the mesh to meter and charge. This file
+Twenty short SOPs (00–19), one per job, for the people using the mesh to meter and charge. This file
 only routes; the SOPs are the references. Load the one for the job, follow it in order, and
 respect its **Coming** markers (approved or planned, not built; each has a *Today:* workaround).
 
@@ -45,6 +45,16 @@ respect its **Coming** markers (approved or planned, not built; each has a *Toda
   exported: it prints the secret). On v0.1.9 a `quotactl` exit `0` proves nothing: read the output.
 - Never `redis-cli SET` a counter; reconcile. Billing and payment are reached only through their
   APIs; anything wrong there goes to support with the SOP 17 bundle.
+- Where Python and Go differ, say which runtime you mean (SOP 16 B). Learn the version first: before
+  Python 0.7.3 / Go v0.3.2 no sign-up gift ever arrived (Python's `setup_quota` never registered it;
+  Go's handler listened to events auth never delivers), so upgrade and, in Go, re-subscribe once
+  (SOP 10). Python's gift still needs paid mode, a billing key, `AB0T_CONSUMER_ORG_ID` and
+  `AB0T_AUTH_WEBHOOK_SECRET`; Go's does not need paid mode. Go reads the tier from billing from
+  v0.3.2 (SOP 09); plan credit is not applied by payment's default, and Go has no Stripe route
+  (SOP 08 step 6); one `billing_model` name set from 0.7.3 / v0.3.2, cross-field rules still differ
+  (SOP 04). A price list `refused(403: …)` is a missing binding, not a bad key: `authsetup status`
+  prints the request to send ab0t support (SOP 11 step 7). Before anyone is charged: SOP 19 and
+  `doctor --money` (both libraries).
 
 ## The SOPs (relative to this file)
 | job | file |
@@ -68,12 +78,15 @@ respect its **Coming** markers (approved or planned, not built; each has a *Toda
 | migrations and upgrades | [../../16_sop_system_migrations_and_upgrades.md](../../16_sop_system_migrations_and_upgrades.md) |
 | troubleshooting | [../../17_sop_system_troubleshooting.md](../../17_sop_system_troubleshooting.md) |
 | security and money rules | [../../18_sop_system_security_and_money_rules.md](../../18_sop_system_security_and_money_rules.md) |
+| money safety checklist (before charging anyone) | [../../19_sop_system_money_safety_checklist.md](../../19_sop_system_money_safety_checklist.md) |
 | every Coming item in one table | [../../GAPS.md](../../GAPS.md) |
 
 ## Companions (shipped in this folder; load by name when an SOP points there)
-Each is a short guide verified against `ab0t-quota-go` v0.1.9 (the `ab0t-quota-go-*` ones also
-against v0.1.10) / `ab0t-quota` v0.6.7 that links back
-to the SOPs; the SOPs win if they ever disagree.
+Each is a short guide first verified against `ab0t-quota-go` v0.1.9 / v0.1.10 and `ab0t-quota`
+v0.6.7, with the money-path facts (env names, auth events, tier source, plan credit, billing models,
+price list, tier lookup, `doctor --money`) re-checked against `ab0t-quota-go` v0.3.2, `ab0t-quota`
+0.7.3 and `authsetup` 0.5.31; each links back to the
+SOPs, and the SOPs win if they ever disagree.
 - Library: `ab0t-quota` (start here), `ab0t-quota-billing-101` (the words), `ab0t-quota-go-design`
   (decision order), `ab0t-quota-go-setup`, `ab0t-quota-go-config`, `ab0t-quota-go-middleware`,
   `ab0t-quota-go-auth-events`, `ab0t-quota-go-cli`, `ab0t-quota-go-testing` (a test file that runs green).

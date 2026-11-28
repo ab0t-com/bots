@@ -1,6 +1,6 @@
 # GAPS — every **Coming** item in the SOPs, in one table
 
-Each row is something the SOPs describe as the ideal flow that `authsetup` (checked against **0.5.30**, see `VERSION`) does not do yet. This is the spec list. When a row ships, update the SOP and delete the row. Row numbers are stable (the CLI's own help cites some of them), so a shipped row's number is never reused.
+Each row is something the SOPs describe as the ideal flow that `authsetup` (checked against **0.5.31**, see `VERSION`) does not do yet. This is the spec list. When a row ships, update the SOP and delete the row. Row numbers are stable (the CLI's own help cites some of them), so a shipped row's number is never reused.
 
 **Shipped, rows deleted:**
 - **0.5.21** (scope model): #1 `scope: "org" | "platform"` read by `validate` and sent at registration · #2 step 01 mints the service key without a platform admin (for a service that declares `scope`) · #3 `grant-platform` / `revoke-platform` · #4 reach-word lint · #5 `risk_level: high|critical` refused in any default · #23 who holds a platform permission (`platform-holders`).
@@ -10,6 +10,7 @@ Each row is something the SOPs describe as the ideal flow that `authsetup` (chec
   version-matched), `skills install` installs every bundled client skill, `destroy` names only the env's `*.<env>.json` files.
 - **0.5.27**: shipped without a row: a REVOKED service key is re-minted by `run`/`up` (step 01; dead entry moved to `.archive/`; a failed check never re-mints) — the revoked-key half of #31; `run --json` / `up --json`.
 - **0.5.30**: shipped without a row: `mfa-policy get|set`; `obo-enable --allow-write` and the registry's read-only declaration; a clear message for a sign-in that needs a second step.
+- **0.5.31**: #46 in part: `connect billing --catalog-service` claims your price-list name and prints the support request (reference `PL-…`), `run 07` binds it for a declaring `clients.d/billing.json`, and `status` / `doctor` show the recorded state; the rest of #46 stays below. #24 in part: `connect` no longer prints the extra Go `AB0T_QUOTA_…_URL` line.
 - **0.5.24**: #41 step 06 removes its test user. Also shipped without a row: the schema name checked before anything is created, plain-language ownership messages, NEXT lines that keep the target, credentials sent only to the configured origin, `doctor --strict`.
 
 | # | item | SOP | why users want it | today |
@@ -25,7 +26,7 @@ Each row is something the SOPs describe as the ideal flow that `authsetup` (chec
 | 20 | **`authsetup invite <email> --org --role` and `authsetup users`** | 09 | invites and removals from the CLI | `POST /organizations/{id}/invite`; the `invite` widget |
 | 21 | **Workspaces for users who signed up before switching to `workspace-per-user`** | 09 | late switchers | none; new signups only |
 | 22 | **`authsetup invite-admin <email>`** (service org), and ordinary grants from the CLI | 10 | bring a colleague in | invite API with `role: admin`; `/permissions/grant` |
-| 24 | **`connect` prints a ready `.env` fragment per language** | 11 | less transcription | two printed lines |
+| 24 | **`connect` prints a ready `.env` fragment per language** | 11 | less transcription; both quota libraries already read the two printed names | the two printed lines (SOP 11 step 3) |
 | 25 | **Consumer account self-delete on `disconnect`** | 11, 14 | clean offboarding | key revoked, account stays inert (server `DELETE /users/me` for consumer accounts not wired into `disconnect`) |
 | 26 | **`authsetup approve <consumer> --tier` / `--revoke`** | 12 | provider moves a partner between tiers | team membership via API |
 | 27 | **`authsetup consumers`**: who is connected, tier, key ids | 12 | provider visibility | org member/team lists via API |
@@ -45,3 +46,5 @@ Each row is something the SOPs describe as the ideal flow that `authsetup` (chec
 | 43 | **`status` sees `redirect_uris` drift, and `status --json` exits `3` on drift** | 13 | CI that trusts `status` | `--dry-run run 02 04`; the human `status` exit code |
 | 44 | **Self-serve fix for a permission schema with no owner recorded** | 05, 16 | today only the auth team can unblock it | ask the auth team (platform-team@ab0t.com) |
 | 45 | **`destroy`'s NEXT names the environment's files, not the whole credentials directory** | 14, 17 | the default directory holds every environment, prod included | move aside only `*.<env>.json` |
+| 46 | **Billing binds your price-list name the moment you claim it (self-serve claims), and `status` asks billing for the live state** | 11, 16 | a declared price list reads `refused(403: billing has not bound …)` until ab0t support binds it | `connect billing --catalog-service <name>`, then send ab0t support the printed block (SOP 11 step 5); the library retries every 6 h |
+| 47 | **`authsetup agents`** (list, re-sponsor, reinstate AI agents) | 09 | an agent whose sponsor left is switched off | the three API calls in SOP 09 step 5 |

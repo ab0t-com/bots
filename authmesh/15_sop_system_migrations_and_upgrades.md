@@ -19,7 +19,7 @@ authsetup update --check          # is there a newer release? downloads nothing
 authsetup update                  # download, verify sha256, swap in place; old binary kept as <path>.previous
 authsetup version
 ```
-`update` talks only to the public release repository on GitHub, never to the auth service, and needs no config or credentials. `authsetup --env dev doctor` also tells you when a newer version exists. Roll back with the printed one-liner: `mv -f /usr/local/bin/authsetup.previous /usr/local/bin/authsetup`. Your `config/` and `~/.authmesh/` are untouched by an update; the tool reads older credential files as they are. Ally's pages are checked against the version in their `VERSION` file (0.5.30); after an update, refresh Ally with `authsetup bot install` (from 0.5.25 `update` prints that line for you when your Ally is older).
+`update` talks only to the public release repository on GitHub, never to the auth service, and needs no config or credentials. `authsetup --env dev doctor` also tells you when a newer version exists. Roll back with the printed one-liner: `mv -f /usr/local/bin/authsetup.previous /usr/local/bin/authsetup`. Your `config/` and `~/.authmesh/` are untouched by an update; the tool reads older credential files as they are. Ally's pages are checked against the version in their `VERSION` file (0.5.31); after an update, refresh Ally with `authsetup bot install` (from 0.5.25 `update` prints that line for you when your Ally is older).
 
 **Then check what drives `authsetup`.** People rarely need to change anything; scripts, CI jobs and agents that *read authsetup's words* might. The kits for `authsetup` live in `github.com/ab0t-com/clientsetup`, folder `migrations/`:
 ```sh
@@ -46,6 +46,11 @@ bash /tmp/clientsetup/migrations/v0.5.23-to-v0.5.24/migrate-check.sh /path/to/yo
 - A sign-in into an org that requires MFA now says so (`… requires multi-factor authentication …`) instead of printing a raw `403` body that carried a live sign-in token; the token is redacted from the run journal. For `obo-enable --subject-email`, sign the person in on their org's hosted page and pass `--subject-token`.
 - `obo-enable` accepts read permissions in the standard order (`workspace.read.drive`) as well as `audit.events.read`, honours a service's declared read-only permissions, and delegates writes only with `--allow-write` (the person's explicit consent).
 - The hosted-login skill now states the `?redirect=` rule (rule `R1` of the kit): https targets only (localhost excepted), and register your app's origin with the org so people return without a "Continue to …?" step.
+
+**What 0.5.31 changed, for you** (kit `migrations/v0.5.30-to-v0.5.31/`; nothing breaking for a service that declares no price list):
+- **Your price list in billing.** Billing accepts a service's price list only from the service account bound to that name. `run 07` binds it for a `clients.d/billing.json` that declares `"catalog_service_name"` (or lists `billing.write.catalog`), which mints a fresh key once because the permission set changes (rule `R1`). `connect billing --catalog-service <name>` claims it for a `connect` customer; billing does not take self-serve claims yet, so it prints a request block (reference `PL-…`) to send ab0t support (SOP 11 step 5).
+- `status` shows a `BILLING PRICE LIST` section and `doctor` a `price list` row, read from what `run 07` / `connect` saved. `status --json`: every connection gains `catalog_publisher` (`null` unless it publishes a price list); a script that compares a connection's whole key set should select the keys it needs (rule `R2`).
+- `connect` prints only `<SVC>_SERVICE_URL` / `<SVC>_SERVICE_API_KEY`, the names both quota libraries read; the extra "Go reads `AB0T_QUOTA_…_URL` instead" line is gone.
 
 ### B. Move from the old bash kit (`./setup`, `scripts/01-…09-…sh`)
 The bash scripts no longer ship; `authsetup` reads the **same `config/` files** and writes compatible credential files, so your config migrates as-is. What moves is where credentials live: from the repo's `./credentials/` to `~/.authmesh/invoicer/`.

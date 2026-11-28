@@ -7,7 +7,7 @@ description: >-
   and the nine-item acceptance list before enforcing. Use when writing tests for the quota library,
   generating signed webhook fixtures, building a pre-launch test plan, or debugging "test passes
   locally but not in staging", "webhook 401/404 in tests", "credit granted twice". The test file
-  below runs green against v0.1.9 and v0.1.10.
+  below is written for v0.3.2 (on v0.3.1 and earlier, change the one event type as marked).
 ---
 
 # Testing a quota integration
@@ -28,7 +28,8 @@ real Redis until the staging step.
 
 ## Do this (the default path)
 
-**1. Unit tests.** This file runs green against v0.1.9 and v0.1.10 (`go test ./...`). Note the two things tests
+**1. Unit tests.** This file is written for v0.3.2 (`go test ./...`); on v0.1.9 through v0.3.1, post
+`org.created` in the sign-up test instead (see below the file). Note the two things tests
 most often get wrong: `storage.redis_url` is required even in tests (declare `memory://`), and
 `AB0T_AUTH_WEBHOOK_SECRET` is read by `Setup`, so set it before calling `Setup`.
 ```go
@@ -141,7 +142,7 @@ func TestSignupCreditOnceAndBadSignature(t *testing.T) {
 	defer q.Close(context.Background())
 	srv := newServer(t, q)
 
-	body := []byte(`{"event_type":"org.created","event_id":"evt-1","data":{"user_id":"alice","org_id":"org-a"}}`)
+	body := []byte(`{"event_type":"auth.user.registered","event_id":"evt-1","data":{"user_id":"alice","org_id":"org-a"}}`)
 	post := func(sig string) *httptest.ResponseRecorder {
 		req := httptest.NewRequest("POST", "/api/quotas/_webhooks/auth", bytes.NewReader(body))
 		req.Header.Set("X-Event-Signature", sig)
@@ -162,6 +163,11 @@ func TestSignupCreditOnceAndBadSignature(t *testing.T) {
 	}
 }
 ```
+This test posts `auth.user.registered`, the event auth sends for a sign-up, which the handler `Setup`
+registers listens to from v0.3.2. So it proves what customers get: the receiver, one gift per sign-up,
+and the signature check. On v0.3.1 and earlier that handler listened only to `org.created` /
+`user.org_assigned`, which **real auth never sends to webhooks**: a test posting `org.created` was green
+while no customer got the gift. On those versions, upgrade to v0.3.2 (SOP 10 step 2).
 
 **2. Smoke tests against staging** (never production):
 ```sh
@@ -169,7 +175,7 @@ SVC=https://<your staging host>; SECRET="$AB0T_AUTH_WEBHOOK_SECRET"
 curl -sI "$SVC/healthz" | grep -ci x-quota                                    # 0: exempt
 curl -sI -H "Authorization: Bearer $USER_TOKEN" "$SVC/api/<route>" | grep -i x-quota
 curl -s -o /dev/null -w '%{http_code}\n' -X POST "$SVC/api/quotas/_webhooks/auth" \
-  -H 'X-Event-Signature: sha256=deadbeef' -d '{"event_type":"org.created","event_id":"e1"}'   # 401
+  -H 'X-Event-Signature: sha256=deadbeef' -d '{"event_type":"auth.user.registered","event_id":"e1"}'   # 401
 BODY='{"event_type":"x.test","event_id":"e-'$RANDOM'"}'
 SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$SECRET" | sed 's/^.* //')
 curl -s -X POST "$SVC/api/quotas/_webhooks/auth" -H "X-Event-Signature: sha256=$SIG" -d "$BODY"   # {"event_type":"x.test","status":"ignored"}
@@ -194,14 +200,16 @@ real credit on whatever they point at.
 | secret set after `Setup` | every test event `401` | `t.Setenv` before `Setup` |
 | two tests registering handlers | a test sees another's grants | `authevents.ClearHandlers()` per test |
 | v0.1.9: posting to `/_webhooks/auth` through a mux mounted at the full path | `404 page not found` | `http.StripPrefix` as above (works on both versions) |
-| a granter test that expects a paid tier's refill to grant on `org.created` | passes on v0.1.9, fails on v0.1.10 (only `trigger: "signup"` grants) | test the sign-up tier; refills come from payment |
+| a granter test that expects a paid tier's refill to grant on an auth event | passes on v0.1.9, fails on v0.1.10 (only `trigger: "signup"` grants) | test the sign-up tier; a refill is not an auth-event grant (SOP 08 step 6 says who applies it) |
+| testing only `org.created` | green tests, no gift in production on v0.3.1 and earlier (auth sends `auth.user.registered`) | test `auth.user.registered` as above, on v0.3.2 (SOP 10 step 2) |
 | `t.Context()` | does not compile before Go 1.24 | `context.Background()` |
 | reading the ledger with `quotactl events` | nothing (v0.1.9 in-memory stub) / a refusal (v0.1.10) | assert on your granter, or `q.LedgerStore.QueryByUser` in the test |
 
 ## Check it worked
 
-`go test ./...` green; the staging smoke lines give `0`, headers, `401`, `ignored`; SOP 06's nine
-items ticked. Still stuck: send the failing test output and your `quotactl capabilities` (no secrets)
+`go test ./...` green; the staging smoke lines give `0`, headers, `401`, `ignored`; SOP 06's ten
+items ticked (including the money safety checklist, SOP 19, and `quotactl doctor --money --live` on
+v0.3.2). Still stuck: send the failing test output and your `quotactl capabilities` (no secrets)
 to `platform-team@ab0t.com`.
 
 SOPs: [05 wire the library](../../05_sop_system_wire_the_library.md) ·

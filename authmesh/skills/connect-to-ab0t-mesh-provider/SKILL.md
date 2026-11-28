@@ -60,7 +60,9 @@ A five-minute walkthrough for humans is `QUICKSTART.md` in `https://github.com/a
 ## What to do with the key next
 
 - **Billing and payment** (metering, balances, plans, checkout, the customer portal):
-  `billing-payment-consumer-setup`, then the billing-quota bot (Penny) and its SOPs.
+  `billing-payment-consumer-setup`, then the billing-quota bot (Penny) and its SOPs. If your quota config
+  declares prices, connect billing with `--catalog-service <its service_name>` (authsetup 0.5.31) and send
+  ab0t support the request block it prints (reference `PL-…`; `authsetup status` prints it again; Ally SOP 11 step 5).
 - **Any provider from your own backend code**: `mesh-service-accounts` (client and proxy-route patterns).
 - **A higher tier, rotation, leaving**: `mesh-consumer-account-sop` and Ally SOP 14.
 - **The provider's API itself**: its `/openapi.json`.
@@ -91,8 +93,9 @@ More: [references/troubleshooting.md](references/troubleshooting.md) and Ally SO
 
 ```sh
 authsetup --env dev status --verify
-curl -sS -H "X-API-Key: $BILLING_SERVICE_API_KEY" "$BILLING_SERVICE_URL/health"   # 200 with the key, 401 without
+curl -sS -H "X-API-Key: $BILLING_SERVICE_API_KEY" "$BILLING_SERVICE_URL/billing/<your org id>/balance"   # 200 with the key, 401 without
 ```
+(`/health` is public on billing and payment: a `200` there says the service is up, not that your key works.)
 Still stuck: `authsetup --env dev doctor --json`, `status --json`, the failing output and the latest
 `~/.authmesh/<you>/journal/*.jsonl` (redacted) to `platform-team@ab0t.com`; never the key.
 

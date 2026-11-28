@@ -7,7 +7,7 @@ description: >-
   portal, or manage subscriptions on behalf of its customers, and needs scoped billing/payment keys to
   do it: `authsetup providers`, `authsetup connect billing|payment --as <service>`, the read-only
   default tier, asking the provider for the metering/checkout (cross-customer) tier, wiring
-  BILLING_SERVICE_API_KEY / PAYMENT_SERVICE_API_KEY or the quota library's AB0T_QUOTA_* names, and
+  BILLING_SERVICE_API_KEY / PAYMENT_SERVICE_API_KEY (the names both quota libraries read), and
   "403 different organization" on a customer's org. Routes to the Ally SOP 11 and the billing-quota
   bot (Penny) SOPs for the full procedure.
 ---
@@ -48,15 +48,22 @@ authsetup --env dev connect payment --as invoicer             # same --as: one i
 ```
 1. Each key is saved `0600` to `~/.authmesh/invoicer/<provider>-consumer.dev.json` (field
    `.api_key.key`) and is **never printed**. Move it into your secrets manager.
-2. Set the two lines `connect` prints per provider (`BILLING_SERVICE_URL`, `BILLING_SERVICE_API_KEY`;
-   the same for payment). Off production the URL is left empty on purpose: ask the provider for that
-   environment's address. The Go quota library reads `AB0T_QUOTA_BILLING_URL` / `AB0T_QUOTA_BILLING_TOKEN`
-   and `AB0T_QUOTA_PAYMENT_URL` / `AB0T_QUOTA_PAYMENT_TOKEN`; the Python library reads
-   `AB0T_MESH_API_KEY` and `AB0T_CONSUMER_ORG_ID`.
+2. Set the two lines `connect` prints per provider: `BILLING_SERVICE_URL=https://billing.service.ab0t.com`,
+   `BILLING_SERVICE_API_KEY`; `PAYMENT_SERVICE_URL=https://payment.service.ab0t.com`, `PAYMENT_SERVICE_API_KEY`.
+   Both quota libraries read exactly these names first (Go from v0.2.0, Python from 0.7.0); the Python
+   library defaults the two URLs to those addresses, so it needs only the keys (plus
+   `AB0T_CONSUMER_ORG_ID` for its checkout, portal and Stripe routes). The Go library still reads the old
+   names (`AB0T_QUOTA_BILLING_URL` …) with a warning; move to these. Off production `connect` leaves the
+   URL empty on purpose: ask the provider for it.
 3. Ask the provider to upgrade your consumer account (the `connect` output names it) with one sentence
    about what you do ("invoicer records usage and starts checkouts for its customers' orgs") and only
    the permissions in the table you will use. Do not ask for `billing.admin` / `payment.admin` unless
    you administer plans yourself. Then re-run `connect`; it adopts the account and re-mints the key.
+   If you declare prices (`pricing.products`), connect billing with
+   `--catalog-service <your quota service_name>` and send ab0t support (`support@ab0t.com`) the request
+   block it prints (reference `PL-…`; `authsetup status` prints it again). Until it is bound the library
+   reports `refused(403: billing has not bound this service name to your account yet — not a key
+   problem; …)` and retries every 6 hours (Ally SOP 11 step 5).
 4. On every call: your key as `X-API-Key`, the customer's `org_id` taken from the **validated** user
    token (never from the request), the key kept server-side.
 5. Build the money flow with the billing-quota bot (**Penny**):

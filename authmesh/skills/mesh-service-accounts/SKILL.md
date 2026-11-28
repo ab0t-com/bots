@@ -87,7 +87,7 @@ billing and payment specifics are `billing-payment-consumer-setup`.
 
 ```sh
 authsetup --env dev status --verify                                             # ● LIVE per connection
-curl -sS -H "X-API-Key: $BILLING_SERVICE_API_KEY" "$BILLING_SERVICE_URL/health"  # 200 with the key, 401 without
+curl -sS -H "X-API-Key: $BILLING_SERVICE_API_KEY" "$BILLING_SERVICE_URL/billing/<your org id>/balance"  # 200 with the key, 401 without (/health is public)
 ```
 Then call one of your proxy routes with a real user token and expect `200`. Rotate or leave a provider
 with `disconnect` (SOP 14); never delete `~/.authmesh/<you>/`. Still stuck: `authsetup --env dev doctor

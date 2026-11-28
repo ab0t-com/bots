@@ -101,7 +101,7 @@ credentials folder. Never commit a password into that file.
 
 ```sh
 authsetup --env dev status --verify                              # ● LIVE per connection; ⨯ FAILED if a key was revoked
-curl -sS -H "X-API-Key: $BILLING_SERVICE_API_KEY" "$BILLING_SERVICE_URL/health"   # 200 with the key, 401 without
+curl -sS -H "X-API-Key: $BILLING_SERVICE_API_KEY" "$BILLING_SERVICE_URL/billing/<your org id>/balance"   # 200 with the key, 401 without (/health is public)
 authsetup --env dev disconnect billing --as invoicer --dry-run   # rotate / leave: preview what is revoked and archived
 authsetup --env dev disconnect billing --as invoicer             # type "billing" to confirm
 authsetup --env dev connect    billing --as invoicer             # new key, same tier; re-wire it

@@ -144,6 +144,33 @@ then `run 07`. Output:
 reuse the key only while its permissions match config; any change mints a
 fresh key (revoke the old one after rollover).
 
+### Your price list in billing (0.5.31)
+
+Billing accepts a service's price list / tier catalog only from the service **account** bound to that service name
+(once billing checks publishers; until then nothing is refused). Bind it at onboarding. Use the name your quota
+library publishes under: `AB0T_SERVICE_NAME`, else quota-config `service_name`, else the first resource's `service`.
+- **`run 07`:** add `"catalog_service_name": "<name>"` (or `billing.write.catalog` in `permissions[]`) to
+  `clients.d/billing.json`, then `authsetup --env dev run 07`.
+  - It adds `billing.write.catalog` to the key. The permission set changes, so it mints a fresh key once; the old key
+    stays valid. Deploy the new one with `settings --env-file .env`.
+  - It warns when the name differs from your `quota-config.json`'s.
+  - As billing's admin, it binds the name to the service account. A name that is already yours: `already bound`,
+    nothing sent.
+  - It stops with the fix, and never rebinds, when the name belongs to another account. It also stops when billing's
+    admin lacks `billing.admin.catalog` in billing's org (403) or billing does not answer (503).
+- **`connect`:** run `authsetup --env prod connect billing --as <you> --catalog-service <name>`. It claims the name
+  for your consumer account with the new or reused key, and never fails `connect`.
+  - **Today** billing's self-serve claims are closed. It says to ask ab0t support (support@ab0t.com) and prints a
+    request block (Reference `PL-XXXXXXXXXX`, service name, service account, account org, environment); send exactly
+    that block. Use the name your quota library publishes under; without `--catalog-service` no claim is made.
+  - 409 = the name is taken: use your own. 503 = re-run later.
+  - Off production, billing's URL is not published, so connect skips the claim and prints the same request block.
+- **Check:** `authsetup --env dev status` (BILLING PRICE LIST section; `status --json` → `catalog_publisher`) and
+  `authsetup --env dev doctor` (`price list` row; it also warns when your quota config declares prices but nothing is
+  bound). Both read what `run 07` / `connect` saved and never ask billing; `status` re-prints the support block. After
+  support binds, the quota library's `price_list` capability turning `published(…)` is the proof (the library retries
+  a 403 every 6 h).
+
 ## App-to-app connections (MAP, 0.5.23)
 
 `connection create|list|revoke` — NOT `connect` (that is consumer sign-up). A
@@ -218,6 +245,8 @@ Wire contract, SDK calls, error table and the newer delegation features: the `au
 | step 06 fails on missing perms | registration→team auto-join broken server-side; check login-config `default_team` via `status` |
 | backfill `NOT changed: workspace … not a member` (0.5.28: `HTTP 404: Team not found`) | by design: a team is changed only by a sign-in to its own workspace; the workspace's owner applies it — a re-run will not help |
 | backfill `refusing --extra-perm … high-risk` | the default team is everyone in the workspace; grant that permission to one person instead |
+| run 07 `billing service name … is already bound to another account` | never rebound by authsetup: billing's operator rebinds it (an old service account of yours), or set `catalog_service_name` to your real publish name |
+| connect `billing does not take self-serve price-list claims yet` | expected today; the connection works. Send ab0t support (support@ab0t.com) the request block printed under it (reference `PL-…`); `status` prints it again |
 
 ## What your customers notice
 

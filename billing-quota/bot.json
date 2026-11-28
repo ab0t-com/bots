@@ -27,7 +27,8 @@
     "15_sop_system_keys_and_offboarding.md",
     "16_sop_system_migrations_and_upgrades.md",
     "17_sop_system_troubleshooting.md",
-    "18_sop_system_security_and_money_rules.md"
+    "18_sop_system_security_and_money_rules.md",
+    "19_sop_system_money_safety_checklist.md"
   ],
   "hands_off_to": [
     { "bot": "authmesh", "for": "installing authsetup, environments, minting/rotating billing and payment keys, authsetup errors" },
@@ -45,12 +46,21 @@
     "a quota-config.json that omits enforcement.enabled ENFORCES limits (Python always; ab0t-quota-go from v0.3.0) but allowed every request on ab0t-quota-go before v0.3.0: write the key before upgrading",
     "a credit_grant that omits reset_on_downgrade loads as true (Python always; ab0t-quota-go from v0.3.0; false before)",
     "in paid mode with pricing.products declared, the library sends your prices to billing at every start (off: billing_integration.price_list false)",
-    "quotactl capabilities and doctor connect to Redis and may create declared DynamoDB tables",
-    "setting AB0T_QUOTA_BILLING_URL turns paid mode on: Setup refuses to start without a durable outbox unless Options.EnablePaid=&false (or, dev only, outbox.allow_ephemeral is true)",
+    "quotactl capabilities and doctor connect to Redis and may create declared DynamoDB tables (doctor --money does not: it contacts nothing without --live)",
+    "setting BILLING_SERVICE_URL (or the old AB0T_QUOTA_BILLING_URL) turns ab0t-quota-go paid mode on: Setup refuses to start without a durable outbox unless Options.EnablePaid=&false (or, dev only, outbox.allow_ephemeral is true); left in place later, EnablePaid=&false sends nothing priced to billing",
+    "ab0t-quota (Python) setup_quota defaults enable_paid=True; with no billing key it keeps serving with billing off (0.7.3: an ERROR when the config declares money, capability paid: OFF); with enable_paid=False there is no sign-up gift at all",
+    "before ab0t-quota-go v0.3.2 / ab0t-quota 0.7.3 no sign-up gift ever arrived (Go listened to org.created/user.org_assigned, which auth never delivers; Python never registered the handler): upgrade, and in Go re-subscribe once with quotactl subscribe-events --config quota-config.json --rotate-secret (SOP 10)",
+    "payment's default credits the amount paid on a subscription invoice to the cash balance, not the tier's declared plan credit; plan credit only via the Python library's Stripe route set up with the platform team; ab0t-quota-go has none (SOP 08 step 6)",
+    "ab0t tokens carry no tier claim: tier_provider jwt gives every customer default_tier; use mesh (Go reads billing from v0.3.2, needing BILLING_SERVICE_URL and BILLING_SERVICE_API_KEY; SOP 09)",
+    "billing_model names are shared from 0.7.3 / v0.3.2 (aliases warned), but the cross-field rules differ: Python refuses some files Go accepts (SOP 04 step 3)",
+    "a price list refused(403: billing has not bound this service name …) is not a key problem: it is retried every 6 h, 28 times, then only on restart; send ab0t support the request block authsetup status prints (SOP 11 step 7)",
+    "Go AutoSubscribeAuthEvents leaves an existing subscription on the old event names in place and reports it subscribed; replace it once with the CLI (SOP 10 step 3)",
+    "billing lets a prepaid balance go negative on usage by default",
+    "with auth_events.grant_on_member_joined on, service accounts and AI agents added to the subscribed org also receive the gift",
     "on ab0t-quota-go v0.1.9 the auth-event receiver answers 404 unless mounted with http.StripPrefix (v0.1.10 also answers at its full path)",
     "on ab0t-quota-go v0.1.9 the default sign-up handler grants any tier's credit_grant on org.created/user.org_assigned (v0.1.10: trigger signup only)",
     "on ab0t-quota-go v0.1.9 quotactl subscribe-events, replay and backfill exit 0 on failure, and events/delete-user read an empty stub",
     "on ab0t-quota-go v0.1.9 quotactl replay/backfill --help prints the exported AB0T_AUTH_WEBHOOK_SECRET"
   ],
-  "verified_against": { "ab0t-quota-go": "v0.1.9 and v0.1.10; v0.3.0 changes from its CHANGELOG, migration kit v0.2.0-to-v0.3.0 and source","ab0t-quota": "0.6.7; 0.7.1 changes from its CHANGELOG and client notice", "billing": "source 2026-10-16; 2026-11-27 contract (hold opener, price check, unpaid renewal, descendant orgs)", "payment": "source 2026-10-16", "date": "2026-11-27" }
+  "verified_against": { "ab0t-quota-go": "v0.3.2 source (env names, auth-event handlers and subscribe defaults, tier providers incl. mesh, billing_model names, price-list 403 retry, capabilities, doctor --money, migration kit v0.3.1-to-v0.3.2); v0.1.9 and v0.1.10 for the 'on v0.1.9' notes", "ab0t-quota": "0.7.3 source (sign-up gift wiring and its paid-mode conditions, capabilities paid / credit_grant, subscribe-events defaults, billing_model aliases, price-list 403 retry, doctor --money in docs/cli.md) and client notice", "authsetup": "0.5.31 source (connect output, connect --catalog-service claim and the PL- support request, status BILLING PRICE LIST, consumer file fields)", "billing": "source 2026-11-28 (price-list publisher binding, price check, tier read, negative balance); consumer tiers carry no billing.write.catalog; claims closed while CATALOG_SELF_SERVE_CONSUMER_ORG_IDS is empty", "payment": "source 2026-11-28 (subscription invoice credit)", "auth": "both engines, source 2026-11-28 (delivered webhook events, agent sponsors, no tier claim)", "date": "2026-11-28" }
 }

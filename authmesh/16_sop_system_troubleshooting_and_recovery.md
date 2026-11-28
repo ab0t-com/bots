@@ -119,6 +119,12 @@ Scripts: these are all exit `1`. Tell them apart by `is taken` / `no owner recor
 | `○ REGISTERED` in `status` with no key | orphan from an interrupted mint | re-run `connect` to adopt |
 | `co-located mode needs the provider's creds file` | `run 07` without the provider's credentials | use `connect` |
 | `self-serve sign-up for consumers is OFF: they need an invitation from you …` (your own step 08) | the default for your service | open it with `registration.signup_enabled: true` in `api-consumers.json` if you want (SOP 12) |
+| `connect billing` printed `# If you use the ab0t-quota-go library (Go), it reads instead: AB0T_QUOTA_BILLING_URL=…` | an older binary (0.5.30); 0.5.31 prints only `BILLING_SERVICE_URL` / `BILLING_SERVICE_API_KEY`, which both quota libraries read | set those two (SOP 11 step 3); `authsetup update` (SOP 15) |
+| your quota library reports the price list `refused(403: billing has not bound this service name to your account yet — not a key problem; run authsetup status and send its price-list request to ab0t support; retrying every 6h)` | billing has not bound your service name to your service account for price-list publishing; **not** your key | harmless for now (billing only alerts). `authsetup --env <env> status`, then send ab0t support (`support@ab0t.com`) the request block under `BILLING PRICE LIST`. No such section: you connected without a claim, so run `authsetup --env <env> connect billing --as <you> --catalog-service <service_name>` (reuses the key) and send the block it prints (SOP 11 step 5; Penny SOP 11 step 7) |
+| the same text ending `gave up after 28 retries — restart the service to try again)` | a week of 6-hourly retries passed with the name still unbound | once support confirms the binding, restart your service |
+| `status` → `BILLING PRICE LIST` → `◐ … not bound — ask ab0t support (support@ab0t.com) to bind it, quoting reference PL-…` | billing does not take self-serve claims yet | send the block `status` prints under it. `status` shows what `connect` recorded and does not ask billing again: after support binds, the quota library's `price_list` turning `published(…)` is the proof |
+| `… TAKEN by another account — billing refuses a price list under "<name>"` | another account holds that name in billing | publish under your own name (`--catalog-service <name>` and the same `service_name` in your quota config); if the name is yours, send support the block |
+| a removal answer carries `agents_suspended`, or your webhook gets `auth.agent.suspended` | the person you removed sponsored AI agents in that org; they are switched off, not deleted | give each a new sponsor, then reinstate it (SOP 09 step 5) |
 
 **Platform grants (`grant-platform`, `revoke-platform`, `platform-holders`)** — SOP 10 lists them: `… has not declared scope yet`, `… is an org permission`, `… is not a member of org …`, `--reason is required …`, `… refused: … the caller must be an admin of the org that OWNS …`.
 
@@ -163,6 +169,7 @@ Collect `doctor --json`, `status --json`, the failing command's full output, and
 - **A guided repair for the orphaned users org and the `SELF:` audience**, which today need the platform team.
 - **A self-serve fix for a schema with no owner recorded.** *Today:* the auth team.
 - **`authsetup unlock`.** *Today:* the lock message says stale or alive; move the one file aside when it says stale.
+- **Billing binding your price-list name as soon as you claim it, and `status` asking billing for the live state.** *Today:* `connect --catalog-service` records the claim and prints the support request; ab0t support binds it (SOP 11 step 5).
 
 ## Next
 

@@ -65,6 +65,18 @@ Carol gets an email with a link on the auth service; after clicking she is sent 
 
 **5. Remove someone.** Remove the membership in the org (and, for a workspace owner, the workspace org). Access ends immediately for new tokens; a live token lasts until it expires (15 minutes) unless your backend checks permissions server-side (SOP 06, `permission_check_mode="server"`), in which case it ends now.
 
+**AI agents and their sponsors.** An AI agent is a service account with a human **sponsor**: an org owner (or a platform admin) creates it with `POST https://auth.service.ab0t.com/admin/users/create-service-account` and `{"agent": true, "sponsor_user_id": "<person>"}` (without `sponsor_user_id` the caller is the sponsor). The sponsor must be a person with an active account and an active membership in that org; otherwise the answer is `400 agent_sponsor_invalid`. When the sponsor leaves the org (you remove or block them, or they delete their account), the auth service **switches off every agent that person sponsors there**: suspended, not deleted. You learn it three ways:
+- the removal answer (`DELETE /organizations/<org_id>/users/<user_id>`, or the block, `PUT /organizations/<org_id>/blocks/<user_id>`) carries `"agents_suspended": [{"user_id": "…", "name": "…"}]`, present only when agents were switched off;
+- an **`auth.agent.suspended`** event to your webhook subscription, if it lists that event and webhook delivery is on in your environment: `data` has `agent_id`, `org_id`, `sponsor_user_id`, `reason: "sponsor_left"`, `suspended_at` and `how_to_restore`;
+- `GET /organizations/<org_id>/agents` (needs `org.admin`) lists every agent with `sponsor_user_id`, `sponsor_active` and `active`.
+
+To turn an agent back on: give it a new sponsor, then reinstate it:
+```
+PUT  https://auth.service.ab0t.com/organizations/<org_id>/agents/<agent_id>/sponsor     {"sponsor_user_id": "<person>"}
+POST https://auth.service.ab0t.com/organizations/<org_id>/users/<agent_id>/reinstate
+```
+If your service runs or bills work for an agent, act on the event: stop what it had running and close any billing hold it opened (Penny SOP 11). Agents and other service accounts also arrive as `org.member.added` with `join_method: "service_account"`, so a "gift for people who join" can reach them (Penny SOP 10).
+
 **6. Ask for a second sign-in step (MFA), if your customers need it.** Off unless you turn it on, per org. `always` asks everyone, `admins` asks owners and admins only; the second step is a passkey, an authenticator app or a recovery code. Preview, then apply, as your service admin:
 ```sh
 authsetup --env dev mfa-policy get --org <users org id>
@@ -88,6 +100,7 @@ authsetup --env dev mfa-policy set --org <users org id> --require always
 - `end-users org "invoicer-users" already exists but is not visible to this admin`: a half-finished earlier run. Do not create a second one; contact the platform team to repair membership, then re-run.
 - A workspace owner gets `403` on something you just made a default: that workspace's team has the old copy. `authsetup --env dev backfill --only-org <workspace org id>` changes it if your service admin is a member there; otherwise it says `NOT changed … not a member`, and the owner adds the permission to the workspace's default team, signed in to that workspace (SOP 13).
 - Switching `flat` → `workspace-per-user` later: only **new** signups get workspaces. Existing users keep the shared space. Plan the switch before launch if you can.
+- An AI agent stopped working after a person left: its sponsor left, so it is suspended. `GET /organizations/<org_id>/agents` shows `sponsor_active: false`; give it a new sponsor and reinstate it (step 5). `PUT …/sponsor` answering `400 agent_sponsor_invalid`: the new sponsor is not a person with an active account and an active membership in that org (the answer never says which).
 - `mfa-policy set` answers `403`: your service admin needs `org.admin` in that org (`org.read` to read). `503`: the auth service was unavailable and nothing changed; retry. `already matches — nothing changed`: the org already has that policy.
 - After turning MFA on, your users' SSO or social sign-in fails with `mfa_required`: expected; either they sign in with a password and second step, or you set `--federated-counts-as-mfa` because your identity provider already asks for one.
 
@@ -95,6 +108,7 @@ authsetup --env dev mfa-policy set --org <users org id> --require always
 
 - **`authsetup invite <email> --org <id> --role member`** and **`authsetup users`** (list, remove). *Today:* the API call above, or the `invite` widget.
 - **Workspaces for users who signed up before you switched the pattern.** *Today:* none; only new signups.
+- **`authsetup agents` (list, re-sponsor, reinstate).** *Today:* the three API calls in step 5.
 
 ## Next
 

@@ -2,8 +2,8 @@
 name: quota-tier-management
 description: >-
   Manage the plans (tiers) a service on the ab0t mesh offers and the plan each customer is on: the
-  tier ladder and limits in quota-config.json, where the library reads a customer's tier (jwt /
-  static / mesh), how payment sets it in billing, moving one customer by hand (PUT /billing/{org}/tier
+  tier ladder and limits in quota-config.json, where the library reads a customer's tier (billing
+  via mesh; jwt / static), how payment sets it in billing, moving one customer by hand (PUT /billing/{org}/tier
   with a reason), downgrades and credit resets, trials, per-user caps, and changing or renaming a
   tier safely. Use for "change a limit", "add a tier", "move this customer to pro", "downgrade",
   "trial", "tier not updating". Routes to billing-quota SOPs 09, 08 and 14.
@@ -22,7 +22,7 @@ also move one customer by hand for a sales deal or a support fix.
 ```
 quota-config.json tiers[]  ── free (1) · pro (2) · enterprise (3)   sort_order decides "downgrade"
 customer's tier:  payment ─► billing PUT /billing/<org>/tier ─► your library reads it
-                  (jwt claim on the next token · or billing within cache_ttl_seconds · or a static map in tests)
+                  (from billing within its cache time · a static map in tests; ab0t tokens carry no tier claim)
 by hand:          your service ─► PUT /billing/<org>/tier {"tier_id","reason"}   (billing.write.tier)
 ```
 
@@ -30,8 +30,12 @@ by hand:          your service ─► PUT /billing/<org>/tier {"tier_id","reason
 
 1. Ladder and limits (SOP 04 step 3; SOP 09 step 1): `sort_order` rising with rank; `0` = not on
    this plan; `null` = unlimited.
-2. Tier source: `jwt` with `jwt_claim_key` and `default_tier` (SOP 09 step 2). `mesh` needs a lookup
-   you write in code.
+2. Tier source: `mesh` with `default_tier` (SOP 09 step 2): it reads billing, where payment puts the
+   tier. Python wires it (and uses it by default); Go from v0.3.2 (with `BILLING_SERVICE_URL` and
+   `BILLING_SERVICE_API_KEY`; a 60 s cache unless `cache_ttl_seconds` says otherwise). On Go v0.3.1
+   `mesh` gives everyone `default_tier`: upgrade.
+   Your billing key needs the cross-customer capability to read a customer's tier. `jwt` only when your
+   own login layer adds a tier claim (ab0t tokens have none).
 3. Move one customer by hand (SOP 09 step 4):
    ```
    PUT https://billing.service.ab0t.com/billing/<customer org id>/tier   X-API-Key: <billing key>
@@ -43,9 +47,10 @@ by hand:          your service ─► PUT /billing/<org>/tier {"tier_id","reason
 
 ## What your customers notice
 
-New limits within a few minutes of a change (token refresh or cache), a clear `429` with
-`upgrade_url` on their current plan, and their allowance reset on a downgrade when the old tier says
-`reset_on_downgrade: true`.
+New limits within a few minutes of a change (the tier cache), a clear `429` with `upgrade_url` on
+their current plan, and, only where the Python library's Stripe route applies plan credit (SOP 08
+step 6), their allowance reset on a downgrade when the old tier says `reset_on_downgrade: true`. The
+Go library does not act on `reset_on_downgrade`.
 
 ## Common mistakes (and what you will see)
 
@@ -59,7 +64,8 @@ New limits within a few minutes of a change (token refresh or cache), a clear `4
 
 ## Check it worked
 
-`GET /billing/<org>/tier` and `X-Quota-Tier` on that customer's next response agree. Questions:
+`GET /billing/<org>/tier` and `X-Quota-Tier` on that customer's next response agree. `doctor --money --live
+--org <org> --expect-tier <tier>` (Python 0.7.3 / Go v0.3.2) checks the same thing. Questions:
 `platform-team@ab0t.com`.
 
 SOPs: [09 tiers and upgrades](../../09_sop_system_tiers_and_upgrades.md) ·
